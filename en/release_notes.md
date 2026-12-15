@@ -183,11 +183,15 @@ This version includes the modules registry-center, orchestration-center, A2A-T S
     <tr>
       <td rowspan="5">Workflow Orchestration</td>
       <td>Visual Orchestration</td>
-      <td>Graphical workflow designer based on React Flow, supporting drag-and-drop connections, automatic layout, and node property configuration, without requiring code writing.</td>
+      <td>Provides a graphical workflow designer, supporting Agent collaboration process design through drag-and-drop and connection, without requiring code writing.</td>
     </tr>
     <tr>
       <td>Multi-mode Generation</td>
       <td>Supports three workflow creation methods: PDF import, manual orchestration, and natural language generation, adapting to different user preferences.</td>
+    </tr>
+    <tr>
+      <td>Intelligent Search</td>
+      <td>Searches historical workflows based on natural language intent, quickly reusing existing processes to reduce repeated orchestration costs.</td>
     </tr>
     <tr>
       <td>Template Market</td>
@@ -198,21 +202,17 @@ This version includes the modules registry-center, orchestration-center, A2A-T S
       <td>Supports parsing and batch import of TM Forum solution packages (SPG), extracting PreFlow from packages and generating workflows, with a default AN L4 card planning catalog.</td>
     </tr>
     <tr>
-      <td>Intelligent Search</td>
-      <td>Searches historical workflows based on natural language intent, supporting Top-N ranking and optional embedding recall, quickly reusing existing processes to reduce repeated orchestration costs.</td>
-    </tr>
-    <tr>
       <td rowspan="3">Process Execution</td>
       <td>Thin Dispatch Execution Architecture</td>
       <td>The orchestration-center acts as a thin A2A-T dispatch channel: it searches for or loads the PSOP by intent, then dispatches the intent and PSOP snapshot to the Host Agent (execution host) via A2A-T, where the workflow-engine SDK drives the workflow DAG execution; execution by ID uses the captured snapshot without re-searching the workflow.</td>
     </tr>
     <tr>
       <td>Real-time Streaming Execution</td>
-      <td>Real-time push via SSE (Server-Sent Events) technology, covering execution stages, SDK task/step/Agent events, and complete/error/cancelled results, facilitating frontend display and issue localization.</td>
+      <td>Real-time execution progress push via SSE (Server-Sent Events) technology, including step status, Agent output, and intermediate results, facilitating frontend display and issue localization.</td>
     </tr>
     <tr>
-      <td>Execution Records and Statistics</td>
-      <td>Automatically records the complete process of each workflow execution, supporting execution record query and deletion; provides execution statistics views (success/failure, execution frequency ranking, trends), and the host can write execution events back through the SDK execution reporting interface.</td>
+      <td>Execution Record Management</td>
+      <td>Automatically records the complete process of each workflow execution, supporting execution result queries and historical traceback by execution ID.</td>
     </tr>
     <tr>
       <td>Sandbox Verification</td>
@@ -227,11 +227,11 @@ This version includes the modules registry-center, orchestration-center, A2A-T S
     <tr>
       <td rowspan="2">Interface Services</td>
       <td>Internal REST API</td>
-      <td>Provides internal APIs for the frontend designer (/rest/v1/orchestrate/*), supporting frontend interactions such as workflow design, saving, execution, sandbox verification, and template and solution package management, requiring login authentication.</td>
+      <td>Provides internal APIs for the frontend designer (/rest/v1/orchestrate/*), supporting frontend interactions such as workflow design, saving, and execution.</td>
     </tr>
     <tr>
       <td>External REST API</td>
-      <td>Provides public APIs for external systems (/api/v1/*), supporting SOP orchestration, intent orchestration, PSOP query, semantic search, automatic execution, specified execution, execution record query, and other functions; account authentication is required by default, obtaining a Bearer access token via /api/v1/auth/token.</td>
+      <td>Provides public APIs for external systems (/api/v1/*), supporting SOP orchestration, intent orchestration, automatic execution, specified execution, Agent query, result query, and other functions.</td>
     </tr>
     <tr>
       <td rowspan="3">Data Storage</td>
@@ -247,17 +247,17 @@ This version includes the modules registry-center, orchestration-center, A2A-T S
       <td>Supports MySQL 8.0.19+ database persistence (persistence_mode=mysql), accessed via PyMySQL/DBUtils, with connection settings read from etc/conf/db/mysql.json or MYSQL_* environment variables; PreFlow, solution packages, sandbox reports/templates, and durable run state follow the selected backend.</td>
     </tr>
     <tr>
-      <td rowspan="4">Security</td>
-      <td>Account Authentication</td>
-      <td>Internal API login uses session cookies (HttpOnly) or an explicit Bearer; external APIs obtain an access token via /api/v1/auth/token; database mode supports user registration and management, with passwords stored as bcrypt hashes and mandatory complexity validation; file mode uses a single administrator password (bcrypt hash).</td>
-    </tr>
-    <tr>
+      <td rowspan="4">Secure Communication</td>
       <td>TLS Transport</td>
-      <td>Supports enabling HTTPS protocol, using TLSv1.3 and TLSv1.2 protocol versions, ensuring communication channel security; provides a self-signed certificate generation tool.</td>
+      <td>Supports enabling HTTPS protocol, using TLSv1.3 and TLSv1.2 protocol versions, ensuring communication channel security.</td>
     </tr>
     <tr>
       <td>Certificate Verification</td>
-      <td>Supports configuring server identity certificate and client certificate verification (mTLS). Certificate format is X.509v3, supporting RSA (>=3072 bits) and ECDSA (>=256 bits) key algorithms; outbound access (such as the registry-center) supports configurable peer certificate verification policy.</td>
+      <td>Supports configuring server identity certificate and client certificate verification. Certificate format is X.509v3, supporting RSA (>=3072 bits) and ECDSA (>=256 bits) key algorithms.</td>
+    </tr>
+    <tr>
+      <td>Account Authentication</td>
+      <td>Internal API login uses session cookies (HttpOnly) or an explicit Bearer; external APIs obtain an access token via /api/v1/auth/token; database mode supports user registration and management, with passwords stored as bcrypt hashes and mandatory complexity validation; file mode uses a single administrator password (bcrypt hash).</td>
     </tr>
     <tr>
       <td>Agent Credential Protection</td>
@@ -794,7 +794,7 @@ This version of orchestration-center only provides source code, without binary i
 |-----|---------|------|
 | Python | >= 3.12 | Backend orchestration engine runtime environment |
 | Node.js | >= 20.19 | Frontend workflow designer runtime environment |
-| PostgreSQL (optional) | >= 12 | Data persistence database (persistence_mode=postgresql); not required under file storage mode |
+| PostgreSQL (optional) | >= 12 | Data persistence database; not required under file storage mode |
 | MySQL (optional) | >= 8.0.19 | Data persistence database (persistence_mode=mysql); not required under file storage mode |
 
 > **Note:**
