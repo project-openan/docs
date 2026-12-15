@@ -351,6 +351,35 @@ knowledge-service is deployed independently with Docker Compose. The deployment 
 
 For configuration items, troubleshooting, and acceptance steps, see the [Knowledge Service User Guide](https://github.com/project-openan/knowledge-service/blob/main/docs/en/User_Guide.md).
 
+## 2.6 Observation Center Installation
+
+The Observation Center is the OpenAN Portal's observability plugin. It presents Trace, Metric, and Log signals from multi-agent collaboration through a collaboration-task-centric view. The plugin consists of a frontend plugin (built with Node.js) and a backend query service (Python) that reads stored signal data from Prometheus, Jaeger, and OpenSearch.
+
+### Frontend Plugin
+
+```bash
+git clone https://github.com/project-openan/observability-center.git
+cd observability-center
+npm install
+npm run build:plugin
+```
+
+Build artifacts are in `dist-plugin/`. Copy all files to the Portal static directory `plugins/observation-center/` and refresh the page. When the plugin loads successfully, the "Observation Center" menu item appears in the Portal header.
+
+Without a backend query service configured, the plugin automatically falls back to built-in mock data, so page browsing and feature exploration are not affected.
+
+### Backend Query Service
+
+The query service source is at `observability-center/observability-query-service`. It requires Python 3.9+ and running Prometheus, Jaeger, and OpenSearch storage backends.
+
+```bash
+cd observability-query-service
+pip install -e .
+observability-query-service
+```
+
+The service listens on `127.0.0.1:8080` by default and provides `/healthz`, `/api/v1/observability/workflows`, and other REST endpoints. After startup, configure `baseUrl` in the plugin's `runtime-config.json` to point to this address to switch to live data. See the [Observation Center User Guide](https://github.com/project-openan/observability-center/blob/main/docs/en/Observation%20Center%20User%20Guide.md) for details.
+
 ---
 
 # 3 Quick Start
@@ -561,4 +590,37 @@ JSON
 ```
 
 `type: 0` is vector retrieval; use `type: 1` for keyword retrieval. The `doc_` prefix is required by document retrieval; the `id` returned by the knowledge base list does not include it.
+
+## 3.4 Observation Center
+
+The Observation Center presents Trace, Metric, and Log signals from multi-agent collaboration through a collaboration-task-centric view. Users can browse all collaboration tasks and their execution status on the task list page, then drill down into task details via the collaboration topology, span tree, and signal cards.
+
+### 3.4.1 Key Features
+
+- **Collaboration task traces**: Task list shows execution status, type aggregation, and trend charts; task detail page features a collaboration topology (coordinator agent to participating agents) on the left and Metric / Trace / Log / Signal Dictionary tabs on the right.
+- **Three observation dimensions**: A2A-T Messages, Collaborative Workflow, and Agent dimensions span the signal tabs, covering 18 A2A-T signals (10 message, 4 workflow, 4 agent).
+- **Span tree**: Nested by parentSpanID; nodes carry span kind badges and associated logs, with expand/collapse support.
+- **Dual data sources**: Query-service live data (OTLP + Prometheus range) or built-in mock data, with automatic fallback when unconfigured.
+- **Third-party component entry cards**: Langfuse, Grafana, and Prometheus self-hosted site cards, opening in a new tab on click.
+
+### 3.4.2 Start the Service
+
+After the frontend plugin is installed, it is available in the Portal. To connect to live data, start the backend query service and configure `runtime-config.json`:
+
+1. Install and start the query service per section 2.6 above.
+2. Create `runtime-config.json` in the Portal static directory `plugins/observation-center/`:
+
+```json
+{
+  "obsApi": {
+    "baseUrl": "http://127.0.0.1:8080",
+    "timeoutMs": 20000,
+    "limit": 50
+  }
+}
+```
+
+3. Refresh the Portal page; the toolbar data source indicator switches from "mock data" to live data.
+
+For detailed steps and configuration options, see the [Observation Center User Guide](https://github.com/project-openan/observability-center/blob/main/docs/en/Observation%20Center%20User%20Guide.md).
 

@@ -36,7 +36,7 @@ OpenAN version numbering uses year and month as the version number, allowing use
 
 # Version Introduction
 
-This version is the first release of OpenAN, with modules including registry-center, orchestration-center, A2A-T SDK (a2a-t-sdk-python, a2a-t-sdk-java).
+This version is the first release of OpenAN, with modules including registry-center, orchestration-center, A2A-T SDK (a2a-t-sdk-python, a2a-t-sdk-java), knowledge-service, and observation-center.
 
 - The main features of registry-center are shown in [Table 1](#table_registry_features). For detailed information on feature descriptions, please refer to [Registry-center User Guide](https://github.com/project-openan/registry-center/blob/main/docs/en/Registry%20Center%20User%20Guide.md).
   
@@ -45,6 +45,8 @@ This version is the first release of OpenAN, with modules including registry-cen
 - The main features of a2a-t-sdk-python are shown in [Table 3](#table_a2at_sdk_features). For detailed information on feature descriptions, please refer to [a2a-t-sdk-python User Guide](https://github.com/project-openan/a2a-t-sdk-python/blob/main/docs/en/user_guide.md).
   
 - The main features of a2a-t-sdk-java are shown in [Table 4](#table_a2at_java_features). For detailed information on feature descriptions, please refer to [a2a-t-sdk-java User Guide](https://github.com/project-openan/a2a-t-sdk-java/blob/main/docs/en/user_guide.md).
+
+- The main features of observation-center are shown in [Table 5](#table_observation_center_features). For detailed information on feature descriptions, please refer to [Observation Center User Guide](https://github.com/project-openan/observability-center/blob/main/docs/en/Observation%20Center%20User%20Guide.md).
 
 **Table 1** Registry-center Feature List<a id="table_registry_features" href="#"></a>
 <table border="0">
@@ -502,6 +504,59 @@ This version is the first release of OpenAN, with modules including registry-cen
     <tr>
       <td>Builder Construction Pattern</td>
       <td>Both client <code>A2ATClient</code> and server <code>A2ATServer</code> support custom assembly of each component through Builder pattern (<code>DefaultA2ATClientBuilder</code>, <code>DefaultA2ATServerBuilder</code>), facilitating integrators to replace implementations as needed.</td>
+    </tr>
+  </tbody>
+</table>
+
+**Table 5** Observation Center Feature List<a id="table_observation_center_features" href="#"></a>
+<table border="0">
+  <thead>
+    <tr>
+      <th>Category</th>
+      <th>Feature</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td rowspan="3">Collaboration task traces</td>
+      <td>Task list</td>
+      <td>Shows execution status, type aggregation, and trend charts for all collaboration tasks, with filtering by status and automation flag.</td>
+    </tr>
+    <tr>
+      <td>Task detail</td>
+      <td>Left panel shows collaboration topology (agent invocation relationships); right panel provides Metric, Trace, Log, and Signal Dictionary tabs.</td>
+    </tr>
+    <tr>
+      <td>Collaboration topology</td>
+      <td>SVG topology showing coordinator agent to participating agents; edges aggregate by message type, error paths highlighted in red.</td>
+    </tr>
+    <tr>
+      <td rowspan="2">Three-dimension observation</td>
+      <td>18 A2A-T signals</td>
+      <td>Covers A2A-T message dimension (10 signals), collaborative workflow dimension (4 signals), and agent dimension (4 signals), displayed as category bar charts with hover breakdowns.</td>
+    </tr>
+    <tr>
+      <td>Span tree</td>
+      <td>Nested by parentSpanID; nodes carry span kind badges and associated logs, with expand/collapse support.</td>
+    </tr>
+    <tr>
+      <td rowspan="2">Data sources</td>
+      <td>Query-service live data</td>
+      <td>Backend query service reads OTLP Trace, OTLP Log, and Prometheus range Metric data from Prometheus, Jaeger, and OpenSearch.</td>
+    </tr>
+    <tr>
+      <td>Built-in mock data</td>
+      <td>Automatically falls back to build-time generated mock data when no query service is configured, without affecting page browsing and feature exploration.</td>
+    </tr>
+    <tr>
+      <td rowspan="2">Runtime configuration</td>
+      <td>Five-level configuration priority</td>
+      <td>URL params > global variables > deployment-time config file > legacy global variable > built-in defaults; switching environments only requires replacing the config file.</td>
+    </tr>
+    <tr>
+      <td>Third-party component entry</td>
+      <td>Langfuse, Grafana, and Prometheus self-hosted site entry cards, opening in a new tab on click.</td>
     </tr>
   </tbody>
 </table>
@@ -1003,6 +1058,45 @@ The initial release of a2a-t-sdk-java only provides source code, without binary 
 > - a2a-t-sdk-java is the Java reference implementation SDK for the A2A-T protocol standard. Task prompt format and negotiation process follow the above protocol standards.
 > - The A2A-T protocol is the telecom domain extension of the A2A (Agent-to-Agent) protocol, standardized and published by TM Forum.
 > - Negotiation context transmission follows the A2A project telecom extension URI convention, carried in Task.metadata through the `https://projects.tmforum.org/a2aproject/telecommunication/extensions/DATA-NEGOTIATION-T/v1` key.
+
+
+## Observation Center
+
+### Deliverables
+
+The observation center's first release provides source code only, with no binary installation packages. Source code is available from the [OpenAN community observation-center repository](https://github.com/project-openan/observability-center).
+
+| Delivery Format | Name | Description |
+| ---- | ---- | ---- |
+| Source code | observability-center source | Includes frontend plugin (React + Vite), backend query service (Python), and complaint-observability-demo example |
+
+> **Note:**
+>
+> - The frontend plugin build artifact is a UMD bundle deployed to the Portal static directory.
+> - The backend query service requires Python 3.9+ and running Prometheus, Jaeger, and OpenSearch storage backends.
+
+### Operating System Version Compatibility
+
+| Operating System | Version | Architecture | Applicable |
+|---------|------|------|----------|
+| openEuler | 22.03 LTS SP3 | x86_64, ARM64 | Production recommended |
+| Ubuntu | 22.04 | x86_64, ARM64 | Production available |
+| Windows | Windows 10/11 | x86_64 | Development only |
+
+### Runtime Environment Version Compatibility
+
+| Software | Version Requirement | Usage |
+|-----|---------|------|
+| Node.js | >= 18 | Frontend plugin build |
+| Python | >= 3.9 | Backend query service runtime |
+| Prometheus | >= 2.40 | Metric data storage backend (optional) |
+| Jaeger | >= 1.50 | Trace data storage backend (optional) |
+| OpenSearch | >= 2.11 | Log data storage backend (optional) |
+
+> **Note:**
+>
+> - The frontend plugin runs without the backend service (using built-in mock data); the backend service is deployed only when live data access is needed.
+> - The three storage backends are optional; when not deployed, the query service returns an unavailable status for the corresponding data source without affecting other data sources.
 
 
 # CVE Vulnerabilities
