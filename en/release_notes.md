@@ -18,7 +18,7 @@ SPDX-License-Identifier: Apache-2.0
 -->
 # Release Notes
 
-This document is the release notes for OpenAN-v26.06.
+This document is the release notes for OpenAN-v26.12.
 
 # Introduction
 
@@ -36,7 +36,7 @@ OpenAN version numbering uses year and month as the version number, allowing use
 
 # Version Introduction
 
-This version is the first release of OpenAN, with modules including registry-center, orchestration-center, A2A-T SDK (a2a-t-sdk-python, a2a-t-sdk-java).
+This version includes the modules registry-center, orchestration-center, A2A-T SDK (a2a-t-sdk-python, a2a-t-sdk-java), Workflow Engine SDK (workflow-engine-sdk-python), and scenario demos (openan-demo).
 
 - The main features of registry-center are shown in [Table 1](#table_registry_features). For detailed information on feature descriptions, please refer to [Registry-center User Guide](https://github.com/project-openan/registry-center/blob/main/docs/en/Registry%20Center%20User%20Guide.md).
   
@@ -45,6 +45,10 @@ This version is the first release of OpenAN, with modules including registry-cen
 - The main features of a2a-t-sdk-python are shown in [Table 3](#table_a2at_sdk_features). For detailed information on feature descriptions, please refer to [a2a-t-sdk-python User Guide](https://github.com/project-openan/a2a-t-sdk-python/blob/main/docs/en/user_guide.md).
   
 - The main features of a2a-t-sdk-java are shown in [Table 4](#table_a2at_java_features). For detailed information on feature descriptions, please refer to [a2a-t-sdk-java User Guide](https://github.com/project-openan/a2a-t-sdk-java/blob/main/docs/en/user_guide.md).
+
+- The main features of workflow-engine-sdk-python are shown in [Table 5](#table_workflow_engine_sdk_features). For detailed information on feature descriptions, please refer to the [workflow-engine-sdk-python repository](https://github.com/project-openan/workflow-engine-sdk-python).
+
+- The main features of openan-demo are shown in [Table 6](#table_openan_demo_features). For detailed information on feature descriptions, please refer to the [openan-demo repository](https://github.com/project-openan/openan-demo).
 
 **Table 1** Registry-center Feature List<a id="table_registry_features" href="#"></a>
 <table border="0">
@@ -177,51 +181,60 @@ This version is the first release of OpenAN, with modules including registry-cen
   </thead>
   <tbody>
     <tr>
-      <td rowspan="3">Workflow Orchestration</td>
+      <td rowspan="5">Workflow Orchestration</td>
       <td>Visual Orchestration</td>
-      <td>Provides a graphical workflow designer, supporting Agent collaboration process design through drag-and-drop and connection, without requiring code writing.</td>
+      <td>Graphical workflow designer based on React Flow, supporting drag-and-drop connections, automatic layout, and node property configuration, without requiring code writing.</td>
     </tr>
     <tr>
       <td>Multi-mode Generation</td>
       <td>Supports three workflow creation methods: PDF import, manual orchestration, and natural language generation, adapting to different user preferences.</td>
     </tr>
     <tr>
+      <td>Template Market</td>
+      <td>Built-in read-only workflow templates (such as the cross-city SPN diagnosis template), supporting template browsing and one-click import to generate workflows; reviewed custom templates can be added in the samples/workflow_templates/ directory.</td>
+    </tr>
+    <tr>
+      <td>SPG Solution Package Import</td>
+      <td>Supports parsing and batch import of TM Forum solution packages (SPG), extracting PreFlow from packages and generating workflows, with a default AN L4 card planning catalog.</td>
+    </tr>
+    <tr>
       <td>Intelligent Search</td>
-      <td>Searches historical workflows based on natural language intent, quickly reusing existing processes to reduce repeated orchestration costs.</td>
+      <td>Searches historical workflows based on natural language intent, supporting Top-N ranking and optional embedding recall, quickly reusing existing processes to reduce repeated orchestration costs.</td>
     </tr>
     <tr>
       <td rowspan="3">Process Execution</td>
-      <td>Dynamic Workflow Engine</td>
-      <td>Execution engine driven by the PSOP (Plan-Specific Operation Protocol) model, supporting multiple execution topologies such as linear, parallel, and conditional branching.</td>
+      <td>Thin Dispatch Execution Architecture</td>
+      <td>The orchestration-center acts as a thin A2A-T dispatch channel: it searches for or loads the PSOP by intent, then dispatches the intent and PSOP snapshot to the Host Agent (execution host) via A2A-T, where the workflow-engine SDK drives the workflow DAG execution; execution by ID uses the captured snapshot without re-searching the workflow.</td>
     </tr>
     <tr>
       <td>Real-time Streaming Execution</td>
-      <td>Real-time execution progress push via SSE (Server-Sent Events) technology, including step status, Agent output, and intermediate results, facilitating frontend display and issue localization.</td>
+      <td>Real-time push via SSE (Server-Sent Events) technology, covering execution stages, SDK task/step/Agent events, and complete/error/cancelled results, facilitating frontend display and issue localization.</td>
     </tr>
     <tr>
-      <td>Execution Record Management</td>
-      <td>Automatically records the complete process of each workflow execution, supporting execution result queries and historical traceback by execution ID.</td>
+      <td>Execution Records and Statistics</td>
+      <td>Automatically records the complete process of each workflow execution, supporting execution record query and deletion; provides execution statistics views (success/failure, execution frequency ranking, trends), and the host can write execution events back through the SDK execution reporting interface.</td>
     </tr>
     <tr>
-      <td rowspan="2">A2A-T Negotiation</td>
-      <td>Fulfillment Negotiation</td>
-      <td>Integrates a2a-t-sdk's fulfillment negotiation capability. The orchestration side and Agent side conduct multi-round negotiation interactions before task execution, with negotiation context carried through Task.metadata.</td>
+      <td>Sandbox Verification</td>
+      <td>Workflow Sandbox Verification</td>
+      <td>Performs structural static checks (cycle detection, reachability, missing Agents, skill matching, etc.) and execution path rehearsals on workflows through stub callbacks, producing verification reports and event streams; supports verification template management, in-run cancellation, and report deletion.</td>
     </tr>
     <tr>
-      <td>Negotiation Context Transmission</td>
-      <td>The orchestration side automatically parses negotiationContext in the metadata returned by the Agent, supporting negotiation state persistence and multi-round negotiation processes.</td>
+      <td>A2A-T Negotiation Integration</td>
+      <td>Negotiation Interaction Lifecycle</td>
+      <td>Integrates workflow-engine and a2a-t-sdk: the engine handles A2A task identity, message encapsulation, and negotiation interaction lifecycle, while host callbacks handle A2A-T content generation and semantic validation; supports Task-T, Authorization-T, and Notification-T protocol extension interactions.</td>
     </tr>
     <tr>
       <td rowspan="2">Interface Services</td>
       <td>Internal REST API</td>
-      <td>Provides internal APIs for the frontend designer (/rest/v1/orchestrate/*), supporting frontend interactions such as workflow design, saving, and execution.</td>
+      <td>Provides internal APIs for the frontend designer (/rest/v1/orchestrate/*), supporting frontend interactions such as workflow design, saving, execution, sandbox verification, and template and solution package management, requiring login authentication.</td>
     </tr>
     <tr>
       <td>External REST API</td>
-      <td>Provides public APIs for external systems (/api/v1/*), supporting SOP orchestration, intent orchestration, automatic execution, specified execution, Agent query, result query, and other functions.</td>
+      <td>Provides public APIs for external systems (/api/v1/*), supporting SOP orchestration, intent orchestration, PSOP query, semantic search, automatic execution, specified execution, execution record query, and other functions; account authentication is required by default, obtaining a Bearer access token via /api/v1/auth/token.</td>
     </tr>
     <tr>
-      <td rowspan="2">Data Storage</td>
+      <td rowspan="3">Data Storage</td>
       <td>File Storage</td>
       <td>Defaults to using the local file system to store workflow data (PSOP, PreFlow, execution records). Data is saved in the {installation directory}/data/workflow_storage directory.</td>
     </tr>
@@ -230,13 +243,25 @@ This version is the first release of OpenAN, with modules including registry-cen
       <td>Supports switching to PostgreSQL database for workflow data persistence, enabled through the configuration item persistence_mode=postgresql, with automatic table creation on startup.</td>
     </tr>
     <tr>
-      <td rowspan="2">Secure Communication</td>
+      <td>MySQL Storage</td>
+      <td>Supports MySQL 8.0.19+ database persistence (persistence_mode=mysql), accessed via PyMySQL/DBUtils, with connection settings read from etc/conf/db/mysql.json or MYSQL_* environment variables; PreFlow, solution packages, sandbox reports/templates, and durable run state follow the selected backend.</td>
+    </tr>
+    <tr>
+      <td rowspan="4">Security</td>
+      <td>Account Authentication</td>
+      <td>Internal API login uses session cookies (HttpOnly) or an explicit Bearer; external APIs obtain an access token via /api/v1/auth/token; database mode supports user registration and management, with passwords stored as bcrypt hashes and mandatory complexity validation; file mode uses a single administrator password (bcrypt hash).</td>
+    </tr>
+    <tr>
       <td>TLS Transport</td>
-      <td>Supports enabling HTTPS protocol, using TLSv1.3 and TLSv1.2 protocol versions, ensuring communication channel security.</td>
+      <td>Supports enabling HTTPS protocol, using TLSv1.3 and TLSv1.2 protocol versions, ensuring communication channel security; provides a self-signed certificate generation tool.</td>
     </tr>
     <tr>
       <td>Certificate Verification</td>
-      <td>Supports configuring server identity certificate and client certificate verification. Certificate format is X.509v3, supporting RSA (>=3072 bits) and ECDSA (>=256 bits) key algorithms.</td>
+      <td>Supports configuring server identity certificate and client certificate verification (mTLS). Certificate format is X.509v3, supporting RSA (>=3072 bits) and ECDSA (>=256 bits) key algorithms; outbound access (such as the registry-center) supports configurable peer certificate verification policy.</td>
+    </tr>
+    <tr>
+      <td>Agent Credential Protection</td>
+      <td>Automatically performs login and token management for Agents declaring securitySchemes; Agent credentials support enc: encrypted storage (decrypted via A2AT_CRED_KEY), and production deployments can use an external protected credential file (ORCH_AGENT_CREDENTIALS_FILE).</td>
     </tr>
   </tbody>
 </table>
@@ -506,6 +531,121 @@ This version is the first release of OpenAN, with modules including registry-cen
   </tbody>
 </table>
 
+**Table 5** workflow-engine-sdk-python Feature List<a id="table_workflow_engine_sdk_features" href="#"></a>
+<table border="0">
+  <thead>
+    <tr>
+      <th>Category</th>
+      <th>Feature</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td rowspan="2">Workflow Execution</td>
+      <td>PSOP Execution Engine</td>
+      <td>Provides the execute_psop high-level execution entry and the WorkflowExecutor low-level DAG executor, supporting execution topologies such as linear, parallel, self-loop, and conditional jump, handling dependency resolution, parallel scheduling, and execution lifecycle management.</td>
+    </tr>
+    <tr>
+      <td>Host Callback Contract</td>
+      <td>The host injects business decisions by implementing ControlPoint callbacks (on_task, on_route, on_negotiation, on_self_task); the engine never calls an LLM, and A2A-T content generation and semantic validation are performed by the host via a2a-t-sdk.</td>
+    </tr>
+    <tr>
+      <td rowspan="2">Transport and Authentication</td>
+      <td>A2A Transport</td>
+      <td>A2ATransport encapsulates A2A/A2A-T message transport, supporting protocol selection, TLS/CA certificates/mutual authentication, and timeout configuration for task polling and notification acknowledgement.</td>
+    </tr>
+    <tr>
+      <td>Agent Authentication Management</td>
+      <td>Automatically performs login and token management for Agents declaring securitySchemes; Agent credentials support enc: encrypted storage, and sensitive keys never appear in logs or structured outputs.</td>
+    </tr>
+    <tr>
+      <td rowspan="2">Protocol Extensions</td>
+      <td>Authorization-T</td>
+      <td>ExtensionSender supports one-shot authorization extension interactions, sending authorization content and waiting for the terminal state.</td>
+    </tr>
+    <tr>
+      <td>Notification-T</td>
+      <td>Supports notification subscription, heartbeat keep-alive, completion acknowledgement, and idle timeout management.</td>
+    </tr>
+    <tr>
+      <td rowspan="3">Orchestration-center Integration</td>
+      <td>PSOP Search and Loading</td>
+      <td>search_psop/load_psop search and load PSOPs from the orchestration-center by natural language intent, supporting Top-N ranking and separate connect/read timeouts.</td>
+    </tr>
+    <tr>
+      <td>Access Authentication</td>
+      <td>OrchestrationAccountAuth obtains an access token through the orchestration-center account interface, caches and renews it by validity period, and binds it to the center address, preventing cross-center token misuse.</td>
+    </tr>
+    <tr>
+      <td>Execution Observation Reporting</td>
+      <td>CenterExecutionReporting/ExecutionReporter report execution events to the orchestration-center sequentially as CloudEvents; the local durable queue supports offline replay and idempotent deduplication; ContentCapture controls the reporting content granularity, with sensitive keys automatically masked.</td>
+    </tr>
+    <tr>
+      <td>Registry Integration</td>
+      <td>AgentCard Retrieval</td>
+      <td>RegistryClient retrieves AgentCards and PSOP resources, using its own token and TLS identity.</td>
+    </tr>
+  </tbody>
+</table>
+
+**Table 6** openan-demo Feature List<a id="table_openan_demo_features" href="#"></a>
+<table border="0">
+  <thead>
+    <tr>
+      <th>Category</th>
+      <th>Feature</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td rowspan="3">Stub Agent Fleet</td>
+      <td>Stub Agent Service</td>
+      <td>Provides A2A-T stub Agents covering SPN fault handling and AN L4 solution package skill pairs (6 SPN stubs, 20 AN L4 stubs), supporting three reply modes: workflow orchestration, LLM generation, and dataset matching, with built-in paired request-response samples and Task-T/Notification-T templates.</td>
+    </tr>
+    <tr>
+      <td>Gateway Unified Access</td>
+      <td>Gateway mode exposes all stub Agents through a single port by path (default 9300); individual startup on separate ports is also supported.</td>
+    </tr>
+    <tr>
+      <td>Debug Console</td>
+      <td>Provides a debug console and scenario registry, supporting batch seeding of stub Agent cards into the registry-center with heartbeat reporting; the console REST interface uses JWT authentication.</td>
+    </tr>
+    <tr>
+      <td rowspan="4">Scenario Demos</td>
+      <td>Live Event Broadcasting Assurance Scenario</td>
+      <td>Provides the major-event live broadcast assurance closed-loop scenario definition (live-assurance-demo), where 3 AN L4 Agents collaborate to complete the full flow of assurance execution, energy-saving SLA conflict negotiation, KQI monitoring, and recovery.</td>
+    </tr>
+    <tr>
+      <td>Energy-saving Scenario Application</td>
+      <td>Provides the energy-saving use case application (energy-saving-demo), where the LLM drives Task-T interactions and Negotiation-T negotiation between the energy-saving Agent and the Network Agent, including price import and charge/discharge plan scheduling.</td>
+    </tr>
+    <tr>
+      <td>Observation Dashboard</td>
+      <td>Provides the A2A-T display dashboard (observation-demo), with built-in replay of two end-to-end cases: fault classification and localization, and private line complaint handling.</td>
+    </tr>
+    <tr>
+      <td>Integration Debugging System</td>
+      <td>Provides the OpenAN-Debug integration debugging system (openan-playground), integrating a debug API and Mock Agent service, using SQLite storage.</td>
+    </tr>
+    <tr>
+      <td rowspan="2">Portal Integration</td>
+      <td>Scenario Showcase Framework</td>
+      <td>Provides a configuration-driven generic scenario case showcase plugin, displaying scenario Agent teams, PSOP steps, and A2A-T message flows.</td>
+    </tr>
+    <tr>
+      <td>Virtual Showroom</td>
+      <td>Provides a card-based demo portal plugin, linking directly to each deployed demo entry through configuration.</td>
+    </tr>
+    <tr>
+      <td>One-click Deployment</td>
+      <td>Scenario Portal Stack</td>
+      <td>Provides deployment scripts that bring up the complete demo stack per scenario (registry-center + orchestration-center + Portal frontend + scenario Agents), with each scenario using an independent port range.</td>
+    </tr>
+  </tbody>
+</table>
+
 # Version Compatibility
 
 ## Registry-center
@@ -604,7 +744,7 @@ The initial release of registry-center only provides source code, without binary
 
 ### Deliverables
 
-The initial release of orchestration-center only provides source code, without binary installation packages. Source code can be obtained from the [OpenAN community orchestration-center repository](https://github.com/project-openan/orchestration-center/tree/main).
+This version of orchestration-center only provides source code, without binary installation packages. Source code can be obtained from the [OpenAN community orchestration-center repository](https://github.com/project-openan/orchestration-center/tree/main).
 
 **Table 1** Orchestration-center v1.0.0 Deliverable List
 
@@ -627,7 +767,7 @@ The initial release of orchestration-center only provides source code, without b
 
 > **Note:**
 >
-> - The initial release only delivers source code; deliverables do not include build engineering or binary installation packages.
+> - This version only delivers source code; deliverables do not include build engineering or binary installation packages.
 > - Users need to complete build and deployment installation themselves.
 
 ### Operating System Version Compatibility
@@ -654,14 +794,15 @@ The initial release of orchestration-center only provides source code, without b
 |-----|---------|------|
 | Python | >= 3.12 | Backend orchestration engine runtime environment |
 | Node.js | >= 20.19 | Frontend workflow designer runtime environment |
-| PostgreSQL (optional) | >= 12 | Data persistence database; not required under file storage mode |
+| PostgreSQL (optional) | >= 12 | Data persistence database (persistence_mode=postgresql); not required under file storage mode |
+| MySQL (optional) | >= 8.0.19 | Data persistence database (persistence_mode=mysql); not required under file storage mode |
 
 > **Note:**
 >
 > - The backend service is started via `python -m orchestrate.start`, defaulting to listening on `127.0.0.1:5001`.
 > - The frontend service is started via `npm run dev`, defaulting to listening on `localhost:3003`.
 > - Sample Agents are started via `python -m samples.start_agents_server`, as optional components, but workflow execution depends on sample Agents providing A2A Agent endpoints.
-> - Defaults to file storage mode (persistence_mode=file), with data saved in the {installation directory}/data/workflow_storage directory. To switch to PostgreSQL, configure persistence_mode=postgresql and modify the database connection information in {installation directory}/etc/conf/db_config.json.
+> - Defaults to file storage mode (persistence_mode=file), with data saved in the {installation directory}/data/workflow_storage directory. To switch to PostgreSQL or MySQL, configure persistence_mode=postgresql/mysql respectively, and modify the database connection information in {installation directory}/etc/conf/db/postgresql.json or etc/conf/db/mysql.json (both provide .template files; MySQL also supports MYSQL_* environment variable configuration).
 
 ### Core Dependency Version Compatibility
 
@@ -669,20 +810,30 @@ The initial release of orchestration-center only provides source code, without b
 
 | Dependency | Version | Purpose |
 |-----|------|------|
-| a2a-t-sdk | >= 1.0.0 | Agent negotiation capability (fulfillment negotiation) |
-| a2a-sdk | latest | A2A protocol implementation (http-server + grpc) |
+| a2a-t-sdk | >= 1.2.0,<2 | A2A-T protocol capabilities (content generation and validation, fulfillment negotiation) |
+| a2a-sdk | >= 1.1.2,<2 | A2A protocol implementation (http-server + grpc) |
+| workflow-exec-engine | >= 0.1.2,<0.2 | Workflow execution engine (Host Agent workflow DAG execution and A2A-T transport) |
 | fastapi | >= 0.135.1 | REST API framework |
 | uvicorn | >= 0.42 | ASGI server |
 | pydantic | >= 2.12.5 | Data model validation |
 | openai | >= 2.26.0 | LLM invocation |
+| python-dotenv | >= 1.1.0 | .env secret loading |
 | loguru | >= 0.7.3 | Logging |
 | PyYAML | >= 6.0.3 | YAML parsing |
 | pymupdf | latest | PDF document parsing |
+| psycopg2-binary | >= 2.9.10 | PostgreSQL driver (persistence_mode=postgresql) |
+| PyMySQL | >= 1.1.0,<2 | MySQL driver (persistence_mode=mysql) |
+| DBUtils | >= 3.0,<4 | Database connection pooling (MySQL mode) |
+| cryptography | >= 41.0.0 | Credential encryption |
+| bcrypt | >= 4.0 | Password hashing |
+| limits | >= 5.8.0 | Interface rate limiting |
+| python-multipart | >= 0.0.24 | File upload parsing |
+| rfc8785 | == 0.1.4 | JSON Canonicalization Scheme (JCS) |
 
 > **Note:**
 >
 > - See requirements.txt for the complete dependency list.
-> - The negotiation configuration of a2a-t-sdk is automatically generated from `common/config/llm_config.json` to `samples/a2at_config/.env`.
+> - LLM model definitions are in etc/config/models.yaml, with secrets read by name from the process environment or the repository-root .env; A2A-T host-side configuration (A2AT_LLM_*) also reads the repository-root .env; the two are independent with no automatic derivation.
 
 ## a2a-t-sdk-python
 
@@ -1005,9 +1156,171 @@ The initial release of a2a-t-sdk-java only provides source code, without binary 
 > - Negotiation context transmission follows the A2A project telecom extension URI convention, carried in Task.metadata through the `https://projects.tmforum.org/a2aproject/telecommunication/extensions/DATA-NEGOTIATION-T/v1` key.
 
 
+## workflow-engine-sdk-python
+
+### Deliverables
+
+workflow-engine-sdk-python is delivered in two forms: a PyPI package and source code, with the package name workflow-exec-engine. Source code can be obtained from the [OpenAN community workflow-engine-sdk-python repository](https://github.com/project-openan/workflow-engine-sdk-python).
+
+**Table 1** workflow-engine-sdk-python Deliverable List
+
+<table border="0">
+  <thead>
+    <tr>
+      <th>Delivery Form</th>
+      <th>Name</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>PyPI package</td>
+      <td>workflow-exec-engine</td>
+      <td>Released versions can be installed via <code>python -m pip install workflow-exec-engine</code></td>
+    </tr>
+    <tr>
+      <td>Source Code</td>
+      <td>workflow-engine-sdk-python source code</td>
+      <td>Complete source code, including post-release mainline changes and examples (examples/, samples/)</td>
+    </tr>
+  </tbody>
+</table>
+
+> **Note:**
+>
+> - Consumers should pin a released package version; the source mainline contains the latest changes after a release and does not represent a version published to PyPI.
+> - The Python and Java versions follow the same business contract.
+
+### Operating System Version Compatibility
+
+**Table 2** workflow-engine-sdk-python Supported Scenarios
+
+| Operating System | Version | Architecture | Applicability |
+|---------|------|------|----------|
+| openEuler | 22.03 LTS SP3 | x86_64, ARM64 | Recommended for production |
+| Ubuntu | 22.04 | x86_64, ARM64 | Available for production |
+| Windows | Windows 10/11 | x86_64 | Development and debugging only |
+
+> **Note:**
+>
+> - The SDK is an embedded Python library that deploys with the host application and has no standalone service process; operating system applicability depends on the host application.
+> - Production environments must be deployed on Linux operating systems; Windows environment is only for development and debugging.
+
+### Runtime Environment Version Compatibility
+
+**Table 3** workflow-engine-sdk-python Runtime Environment Requirements
+
+| Software | Version Requirement | Purpose |
+|-----|---------|------|
+| Python | >= 3.12 | SDK runtime environment (pure Python library, no other runtime dependencies) |
+
+> **Note:**
+>
+> - The source repository ships a sample scenario suite (samples/); its fastapi and uvicorn example dependencies must be installed separately.
+
+### Core Dependency Version Compatibility
+
+**Table 4** workflow-engine-sdk-python Core Python Dependencies
+
+| Dependency | Version | Purpose |
+|-----|------|------|
+| a2a-sdk | >= 1.1.2,<2 | A2A protocol implementation (http-server + grpc) |
+| a2a-t-sdk | >= 1.2.0,<2 | A2A-T core metadata and content generation |
+| httpx | >= 0.27.0 | HTTP client |
+| loguru | >= 0.7.0 | Logging |
+| protobuf | >= 4.25.0 | Protocol messages |
+| packaging | >= 23.0 | Version parsing |
+| cryptography | >= 42.0.0 | Credential encryption |
+
+> **Note:**
+>
+> - See pyproject.toml for the complete dependency list.
+> - The engine directly uses the latest A2A-T core metadata types to identify protocols, but never calls an LLM, nor does it generate or validate the business content of Task-T, Negotiation-T, Authorization-T, or Notification-T on behalf of the host; these content operations are performed by the host via a2a-t-sdk.
+
+## openan-demo
+
+### Deliverables
+
+openan-demo only provides source code in this version, without binary installation packages. Source code can be obtained from the [OpenAN community openan-demo repository](https://github.com/project-openan/openan-demo).
+
+**Table 1** openan-demo Deliverable List
+
+<table border="0">
+  <thead>
+    <tr>
+      <th>Delivery Form</th>
+      <th>Name</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Source Code</td>
+      <td>openan-demo source code</td>
+      <td>Complete source code of the stub Agent fleet, scenario definitions, demo applications, and Portal plugins</td>
+    </tr>
+  </tbody>
+</table>
+
+> **Note:**
+>
+> - This version only delivers source code; users need to complete build and deployment installation themselves.
+> - Demo components are independent of each other and can be built and deployed separately.
+
+### Operating System Version Compatibility
+
+**Table 2** openan-demo Supported Scenarios
+
+| Operating System | Version | Architecture | Applicability |
+|---------|------|------|----------|
+| Ubuntu | 24.04 LTS | x86_64 | Recommended for production (deployment guide baseline) |
+| Ubuntu | 22.04 | x86_64, ARM64 | Available for production |
+| Windows | Windows 10/11 | x86_64 | Development and debugging only |
+
+> **Note:**
+>
+> - Production environments must be deployed on Linux operating systems.
+> - Windows environment is only for development and debugging; production deployment is not supported.
+
+### Runtime Environment Version Compatibility
+
+**Table 3** openan-demo Runtime Environment Requirements
+
+| Software | Version Requirement | Purpose |
+|-----|---------|------|
+| Python | >= 3.12 | Runtime environment for the stub Agent fleet (mockagent) and integration debugging system (openan-playground) |
+| Node.js | >= 18 | Frontend builds for the stub Agent console, observation dashboard, etc. |
+| Node.js | >= 22.13 | Runtime environment for the energy-saving scenario application (energy-saving-demo) |
+| LLM (optional) | OpenAI-compatible endpoint | Model service for stub Agent LLM reply mode and scenario demos, provided by the deployer |
+
+> **Note:**
+>
+> - Demo components use SQLite or file storage; no external database is required.
+> - Model endpoints are provided by the deployer; the demos themselves do not bundle models.
+
+### Core Dependency Version Compatibility
+
+**Table 4** openan-demo Core Dependencies
+
+| Dependency | Version | Purpose |
+|-----|------|------|
+| workflow-exec-engine | 0.1.x | Stub Agent workflow orchestration reply mode |
+| a2a-t-sdk | >= 1.2.0,<2 | A2A-T protocol interaction |
+| fastapi | >= 0.115.0 | REST framework for the stub Agent console and integration debugging system |
+| uvicorn | >= 0.30.0 | ASGI server |
+| Fastify (Node.js) | latest | Energy-saving scenario application backend |
+| React | 18 | UI framework for frontend demos and Portal plugins |
+| Vite | latest | Frontend build tooling |
+
+> **Note:**
+>
+> - Component dependencies are independent; see each component directory for complete dependency lists (mockagent/requirements.txt, energy-saving-demo/package.json, etc.).
+> - The stub Agent fleet and integration debugging system default to SQLite storage; MySQL/PostgreSQL are not required.
+
+
 # CVE Vulnerabilities
 
-This version is the first release of OpenAN, with no CVE disclosed vulnerabilities.
+As of this release, OpenAN has no disclosed CVE vulnerabilities.
 
 # Source Code
 
