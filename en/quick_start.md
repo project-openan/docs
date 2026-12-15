@@ -58,7 +58,7 @@ OpenAN contains 6 modules, forming a complete intelligent agent collaboration fr
 The overall software installation process is as follows:
 
 
-![[photo]](figures/installflow.png)
+![photo](figures/installflow.png)
 
 ## 2.1 System Requirements
 
@@ -444,21 +444,33 @@ This script will:
 ### 3.1.4 Core Flow Verification
 After completing the above steps, you can experience OpenAN's core capabilities by following this flow:
 
-![photo](figures/workflow.png)
+```mermaid
+flowchart TD
+    A[Access the orchestration-center interface<br/>Open http://localhost:3003 in the browser] --> B[Log in<br/>File mode uses the admin account<br/>with the access password configured at deployment]
+    B --> C[Configure service address<br/>Gear icon to set backend IP and port]
+    C --> D[View the Agent library<br/>Browse or search registered Agents on the left]
+    D --> E[Create a workflow<br/>PDF import, manual orchestration, natural language generation, or template import]
+    E --> F[Execute the workflow<br/>Enter intent, search and select the PSOP, then execute]
+    F --> G[Watch execution progress<br/>Right pane shows execution in real time]
+```
 
 1.Access the orchestration-center interface.
 
 Open a browser and access `http://localhost:3003`
 
-2.  Configure service address.
+2. Log in.
+
+The orchestration-center requires login, including for local HTTP access. In the default file storage mode, log in with the administrator account `admin` and the access password set at deployment (run `python generate_access_password.py` to generate the password hash and write it to the `access_password` configuration item in `etc/conf/server.conf`; there is no built-in default password). For details, see the [Orchestration Center User Guide](https://github.com/project-openan/orchestration-center/blob/main/docs/en/Orchestration%20Center%20User%20Guide.md#23-security-configuration).
+
+3.  Configure service address.
 
 Click the gear icon in the upper right corner of the interface, modify the backend IP and port to the actual address of the orchestration-center backend, and save.
 
-3.View Agent library.
+4.View Agent library.
 
 The left side displays all Agents retrieved from the registry-center, which can be searched by name or function.
 
-4.Create a workflow.
+5.Create a workflow.
    
 Click the `+` button and select the creation method: ([For detailed creation flow, see the Orchestration Center User Guide](https://github.com/project-openan/orchestration-center/blob/main/docs/en/Orchestration%20Center%20User%20Guide.md#3-usage))
 
@@ -469,7 +481,7 @@ Click the `+` button and select the creation method: ([For detailed creation flo
 | Natural Language Generation | Enter business intent description, the backend automatically orchestrates and generates a PSOP |
 | Template Import | Select a built-in template from the template market and import it with one click to generate a PSOP |
 
-5.Execute workflow
+6.Execute workflow
 - Enter user intent, click the "Search Workflow" button
 - Select the matching PSOP
 - Click the `▶` button to execute, the right area displays the execution process in real time
