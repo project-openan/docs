@@ -49,7 +49,7 @@ OpenAN contains 6 modules, forming a complete intelligent agent collaboration fr
 
 6. Telecommunications Skills and Component Library: Responsible for skills, components, knowledge, etc. under various scenarios, contributed and shared by operators and vendors.
 
-> **Note**: OpenAN's current open-source release includes the A2A-T SDK, Registration and Orchestration, Scenario-based Practices, and Runtime Engine modules (the Runtime Engine corresponds to the workflow-engine-sdk-python repository, and Scenario-based Practices examples are provided in the openan-demo repository). Other modules will continue to evolve in subsequent versions.
+> **Note**: OpenAN's first open-source release includes A2A-T SDK, Registration and Orchestration, and Scenario-based Practices modules. Other modules will continue to evolve in subsequent versions.
 
 ![photo](figures/architectural%20diagram.PNG)
 
@@ -370,19 +370,15 @@ The registry-center is a service focused on unified Agent management, supporting
 
 Through these features, the registry-center helps users efficiently integrate, maintain, and discover various Agents, providing foundational capabilities for upper-level orchestration and collaboration.
 
-The orchestration-center is a visual orchestration platform for multi-agent collaboration, supporting the definition of invocation relationships and execution flows between Agents through a graphical workflow designer. The backend is based on a Python framework that manages workflows and dispatches intents and workflow snapshots to the Host Agent (execution host) via the A2A-T protocol, helping users efficiently build, manage, and run complex Agent collaboration workflows. Key features include:
+The orchestration-center is a visual orchestration platform for multi-agent collaboration, supporting the definition of invocation relationships and execution flows between Agents through a graphical workflow designer. The backend is based on a Python framework that parses flows and drives Agent collaboration, helping users efficiently build, manage, and run complex Agent collaboration workflows. Key features include:
 
 - **PSOP (Parallel Standard Operating Procedure) Management**: Supports listing, detail querying, saving, and deleting workflows (PSOPs).
 - **PDF Parsing**: Provides PDF file content parsing capabilities, providing data support for subsequent flow design.
 - **Intelligent Planning**: Automatically generates workflow planning based on user requirements, lowering the orchestration threshold.
 - **Agent Management**: Retrieves the full AgentCard list, facilitating understanding of available capabilities and invocation methods.
 - **Natural Language PSOP Generation**: Generates executable orchestration flows directly from natural language intents.
-- **Intent-based PSOP Retrieval**: Retrieves matching historical workflows based on natural language descriptions (Top-N retrieval supported).
-- **Template Market**: Browses built-in workflow templates and imports them with one click to generate workflows; reviewed custom templates can be added.
-- **SPG Solution Package Import**: Parses TM Forum solution packages (SPG) and batch-imports them to generate workflows.
-- **Sandbox Verification**: Performs structural static checks and execution path rehearsals on workflows via stub callbacks, producing verification reports and event streams.
-- **Real-time Flow Execution**: Supports starting PSOP execution in streaming mode with real-time progress push; provides execution record query and execution statistics.
-- **Multi-backend Storage**: Supports three persistence modes: file, PostgreSQL, and MySQL.
+- **Intent-based PSOP Retrieval**: Retrieves matching historical workflows based on natural language descriptions.
+- **Real-time Flow Execution**: Supports starting PSOP execution in streaming mode, with real-time progress push for monitoring and debugging.
 
 ### 3.1.1 Start Services
 #### 3.1.1.1 Start registry-center Service
@@ -396,7 +392,7 @@ The orchestration-center is a visual orchestration platform for multi-agent coll
 
 ### 3.1.2 Example Agent Introduction
   	 
-This section uses the live event broadcasting assurance scenario as an example to introduce how multiple Agents collaborate to achieve end-to-end closed-loop autonomy. The scenario definition and supporting AN L4 stub Agents for this scenario are provided by the openan-demo repository (live-assurance-demo); see [3.5 Scenario Demos (openan-demo)](#35-scenario-demos-openan-demo) for one-click startup.
+This section uses the live event broadcasting assurance scenario as an example to introduce how multiple Agents collaborate to achieve end-to-end closed-loop autonomy.
   	 
 **Scenario Background**
 
@@ -437,16 +433,14 @@ The following video demonstrates the complete multi-Agent collaboration flow in 
 ![Collaboration Flow Demo Video](./figures/video.gif)
 
 ### 3.1.3 Start Example Agents
-To quickly experience the complete flow, you can start the example Agent services bundled with the orchestration-center (a Host Agent and two SPN domain Agents, for testing and demonstration).
+To quickly experience the complete flow, you can start the example Agent services included in the project.
 ```bash
-cd {project path}/orchestration-center
+cd {project path}/orchestration-center/samples
 python -m samples.start_agents_server
 ```
 This script will:
 - Register multiple example Agents with the registry-center.
 - Start the corresponding Agent services for the orchestration-center to invoke.
-
-To experience AN L4 scenarios such as live event broadcasting assurance, use the stub Agent fleet and scenario definitions provided by openan-demo (see [3.5 Scenario Demos (openan-demo)](#35-scenario-demos-openan-demo)).
 ### 3.1.4 Core Flow Verification
 After completing the above steps, you can experience OpenAN's core capabilities by following this flow:
 
