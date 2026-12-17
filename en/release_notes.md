@@ -36,7 +36,7 @@ OpenAN version numbering uses year and month as the version number, allowing use
 
 # Version Introduction
 
-This version includes the modules registry-center, orchestration-center, A2A-T SDK (a2a-t-sdk-python, a2a-t-sdk-java), Workflow Engine SDK (workflow-engine-sdk-python), and scenario demos (openan-demo).
+This version includes the modules registry-center, orchestration-center, A2A-T SDK (a2a-t-sdk-python, a2a-t-sdk-java), and Workflow Engine SDK (workflow-engine-sdk-python).
 
 - The main features of registry-center are shown in [Table 1](#table_registry_features). For detailed information on feature descriptions, please refer to [Registry-center User Guide](https://github.com/project-openan/registry-center/blob/main/docs/en/Registry%20Center%20User%20Guide.md).
   
@@ -47,8 +47,6 @@ This version includes the modules registry-center, orchestration-center, A2A-T S
 - The main features of a2a-t-sdk-java are shown in [Table 4](#table_a2at_java_features). For detailed information on feature descriptions, please refer to [a2a-t-sdk-java User Guide](https://github.com/project-openan/a2a-t-sdk-java/blob/main/docs/en/user_guide.md).
 
 - The main features of workflow-engine-sdk-python are shown in [Table 5](#table_workflow_engine_sdk_features). For detailed information on feature descriptions, please refer to the [workflow-engine-sdk-python repository](https://github.com/project-openan/workflow-engine-sdk-python).
-
-- The main features of openan-demo are shown in [Table 6](#table_openan_demo_features). For detailed information on feature descriptions, please refer to the [openan-demo repository](https://github.com/project-openan/openan-demo).
 
 **Table 1** Registry-center Feature List<a id="table_registry_features" href="#"></a>
 <table border="0">
@@ -585,63 +583,6 @@ This version includes the modules registry-center, orchestration-center, A2A-T S
       <td>Registry Integration</td>
       <td>AgentCard Retrieval</td>
       <td>RegistryClient retrieves AgentCards and PSOP resources, using its own token and TLS identity.</td>
-    </tr>
-  </tbody>
-</table>
-
-**Table 6** openan-demo Feature List<a id="table_openan_demo_features" href="#"></a>
-<table border="0">
-  <thead>
-    <tr>
-      <th>Category</th>
-      <th>Feature</th>
-      <th>Description</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td rowspan="3">Stub Agent Fleet</td>
-      <td>Stub Agent Service</td>
-      <td>Provides two categories of A2A-T stub Agents: 6 scenario stub instances (fault diagnosis, service recovery, energy saving, wireless domain, live streaming, and service assurance, covering scenarios such as SPN dedicated-line fault handling) and 20 AN L4 stub instances (covering all Agent and skill combinations referenced by the 19 SPG solution packages), supporting three reply modes: workflow orchestration, LLM generation, and dataset matching, with built-in paired request-response samples and Task-T/Notification-T templates.</td>
-    </tr>
-    <tr>
-      <td>Gateway Unified Access</td>
-      <td>Gateway mode exposes all stub Agents through a single port by path (default 9300); individual startup on separate ports is also supported.</td>
-    </tr>
-    <tr>
-      <td>Debug Console</td>
-      <td>Provides a debug console and scenario registry, supporting batch seeding of stub Agent cards into the registry-center with heartbeat reporting; the console REST interface uses JWT (JSON Web Token) authentication.</td>
-    </tr>
-    <tr>
-      <td rowspan="4">Scenario Demos</td>
-      <td>Live Event Broadcasting Assurance Scenario</td>
-      <td>Provides the major-event live broadcast assurance closed-loop scenario definition (live-assurance-demo), where 3 AN L4 Agents collaborate to complete the full flow of assurance execution, energy-saving SLA (Service Level Agreement) conflict negotiation, KQI (Key Quality Indicator) monitoring, and recovery.</td>
-    </tr>
-    <tr>
-      <td>Energy-saving Scenario Application</td>
-      <td>Provides the energy-saving use case application (energy-saving-demo), where the LLM drives Task-T interactions and Negotiation-T negotiation between the energy-saving Agent and the Network Agent, including price import and charge/discharge plan scheduling.</td>
-    </tr>
-    <tr>
-      <td>Observation Dashboard</td>
-      <td>Provides the A2A-T display dashboard (observation-demo), with built-in replay of two end-to-end cases: fault classification and localization, and private line complaint handling.</td>
-    </tr>
-    <tr>
-      <td>Integration Debugging System</td>
-      <td>Provides the OpenAN-Debug integration debugging system (openan-playground), integrating a debug API and Mock Agent service, using SQLite storage.</td>
-    </tr>
-    <tr>
-      <td rowspan="2">Portal Integration</td>
-      <td>Scenario Showcase Framework</td>
-      <td>Provides a configuration-driven generic scenario case showcase plugin, displaying scenario Agent teams, PSOP steps, and A2A-T message flows.</td>
-    </tr>
-    <tr>
-      <td>Virtual Showroom</td>
-      <td>Provides a card-based demo portal plugin, linking directly to each deployed demo entry through configuration.</td>
-    </tr>
-    <tr>
-      <td>One-click Deployment</td>
-      <td>Scenario Portal Stack</td>
-      <td>Provides deployment scripts that bring up the complete demo stack per scenario (registry-center + orchestration-center + Portal frontend + scenario Agents), with each scenario using an independent port range.</td>
     </tr>
   </tbody>
 </table>
@@ -1238,87 +1179,6 @@ workflow-engine-sdk-python is currently released as v1.0.0 and is delivered in t
 > - See pyproject.toml for the complete dependency list.
 > - a2a-t-sdk in the table is the Python SDK (published from the a2a-t-sdk-python repository) and differs from the Java SDK described in the a2a-t-sdk-java section.
 > - The engine directly uses the latest A2A-T core metadata types to identify protocols, but never calls an LLM, nor does it generate or validate the business content of Task-T, Negotiation-T, Authorization-T, or Notification-T on behalf of the host; these content operations are performed by the host via a2a-t-sdk.
-
-## openan-demo
-
-### Deliverables
-
-openan-demo is released together with OpenAN-v26.12 and does not maintain a separate module version number. It only provides source code in this version, without binary installation packages. Source code can be obtained from the [OpenAN community openan-demo repository](https://github.com/project-openan/openan-demo).
-
-**Table 1** openan-demo Deliverable List
-
-<table border="0">
-  <thead>
-    <tr>
-      <th>Delivery Form</th>
-      <th>Name</th>
-      <th>Description</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Source Code</td>
-      <td>openan-demo source code</td>
-      <td>Complete source code of the stub Agent fleet, scenario definitions, demo applications, and Portal plugins</td>
-    </tr>
-  </tbody>
-</table>
-
-> **Note:**
->
-> - This version only delivers source code; users need to complete build and deployment installation themselves.
-> - Demo components are independent of each other and can be built and deployed separately.
-
-### Operating System Version Compatibility
-
-**Table 2** openan-demo Supported Scenarios
-
-| Operating System | Version | Architecture | Applicability |
-|---------|------|------|----------|
-| Ubuntu | 24.04 LTS | x86_64 | Recommended for production (deployment guide baseline) |
-| Ubuntu | 22.04 | x86_64, ARM64 | Available for production |
-| Windows | Windows 10/11 | x86_64 | Development and debugging only |
-
-> **Note:**
->
-> - Production environments must be deployed on Linux operating systems.
-> - Windows environment is only for development and debugging; production deployment is not supported.
-
-### Runtime Environment Version Compatibility
-
-**Table 3** openan-demo Runtime Environment Requirements
-
-| Software | Version Requirement | Purpose |
-|-----|---------|------|
-| Python | >= 3.12 | Runtime environment for the stub Agent fleet (mockagent) and integration debugging system (openan-playground) |
-| Node.js | >= 18 | Frontend builds for the stub Agent console, observation dashboard, etc. |
-| Node.js | >= 22.13 | Runtime environment for the energy-saving scenario application (energy-saving-demo) |
-| LLM (optional) | OpenAI-compatible endpoint | Model service for stub Agent LLM reply mode and scenario demos, provided by the deployer |
-
-> **Note:**
->
-> - Demo components use SQLite or file storage; no external database is required.
-> - Model endpoints are provided by the deployer; the demos themselves do not bundle models.
-
-### Core Dependency Version Compatibility
-
-**Table 4** openan-demo Core Dependencies
-
-| Dependency | Version | Purpose |
-|-----|------|------|
-| workflow-exec-engine | >= 0.1.0 | Stub Agent workflow orchestration reply mode |
-| a2a-t-sdk | >= 1.0.9,<2 | A2A-T protocol interaction |
-| fastapi | >= 0.115,<1 | REST framework for the stub Agent console and integration debugging system |
-| uvicorn | >= 0.34,<1 | ASGI server |
-| Fastify (Node.js) | ^5.12.7 | Energy-saving scenario application backend |
-| React | ^18.3.1 / ^19.2.7 / ^19.3.1 (varies by component) | UI framework for frontend demos and Portal plugins |
-| Vite | ^5.4.0 / ^5.4.11 / ^8.1.1 / ^8.3.4 / ^8.3.8 (varies by component) | Frontend build tooling |
-
-> **Note:**
->
-> - Component dependencies are independent; see each component directory for complete dependency lists (mockagent/requirements.txt, energy-saving-demo/package.json, etc.).
-> - Python dependency names in the table are PyPI package names, with version ranges taken from the stub Agent fleet (mockagent/requirements.txt); a2a-t-sdk is the Python SDK (published from the a2a-t-sdk-python repository).
-> - The stub Agent fleet and integration debugging system default to SQLite storage; MySQL/PostgreSQL are not required.
 
 
 # CVE Vulnerabilities

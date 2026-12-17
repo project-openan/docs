@@ -605,27 +605,3 @@ For detailed instructions, see:
 
 - [workflow-engine-sdk-python repository](https://github.com/project-openan/workflow-engine-sdk-python)
 
-## 3.5 Scenario Demos (openan-demo)
-
-openan-demo collects OpenAN scenario demos and integration debugging components, mainly including:
-
-- **mockagent stub Agent fleet**: A2A-T stub Agents covering SPN (Slicing Packet Network) and AN L4 skill pairs, supporting three reply modes (workflow orchestration, LLM generation, dataset matching), with a debug console; stub cards can be batch-seeded into the registry-center with heartbeat reporting.
-- **Live event broadcasting assurance scenario (live-assurance-demo)**: Closed-loop scenario definition for city marathon live broadcast assurance, where 3 AN L4 Agents collaborate to complete assurance execution, energy-saving SLA conflict negotiation, KQI monitoring, and recovery.
-- **Energy-saving scenario application (energy-saving-demo)**: LLM-driven Task-T interactions and Negotiation-T negotiation between the energy-saving Agent and the Network Agent, including price import and charge/discharge plan scheduling.
-- **Observation dashboard (observation-demo)**: A2A-T display dashboard with built-in replay of two end-to-end cases: fault classification and localization, and private line complaint handling.
-- **Integration debugging system (openan-playground)**: All-in-one debugging service combining a debug API and Mock Agents (OpenAN-Debug).
-- **Portal plugins**: Scenario showcase framework and virtual showroom plugins, integrating with the OpenAN Portal.
-
-Taking the live event broadcasting assurance scenario as an example, the complete demo stack (registry-center + orchestration-center + Portal frontend + scenario Agents) can be brought up with one command:
-
-```bash
-git clone https://github.com/project-openan/openan-demo.git
-cd openan-demo/mockagent
-pip install -r requirements.txt
-python scripts/deploy_scenario_portal.py --scenario live-assurance-demo
-```
-
-For detailed instructions, see:
-
-- [openan-demo repository](https://github.com/project-openan/openan-demo)
-
