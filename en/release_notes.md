@@ -195,7 +195,7 @@ This version includes the modules registry-center, orchestration-center, A2A-T S
     </tr>
     <tr>
       <td>Template Market</td>
-      <td>Built-in read-only workflow templates (such as the cross-city SPN diagnosis template), supporting template browsing and one-click import to generate workflows; reviewed custom templates can be added in the samples/workflow_templates/ directory.</td>
+      <td>Built-in read-only workflow templates (such as the cross-city SPN (Slicing Packet Network) diagnosis template), supporting template browsing and one-click import to generate workflows; reviewed custom templates can be added in the samples/workflow_templates/ directory.</td>
     </tr>
     <tr>
       <td>SPG Solution Package Import</td>
@@ -204,7 +204,7 @@ This version includes the modules registry-center, orchestration-center, A2A-T S
     <tr>
       <td rowspan="3">Process Execution</td>
       <td>Thin Dispatch Execution Architecture</td>
-      <td>The orchestration-center acts as a thin A2A-T dispatch channel: it searches for or loads the PSOP by intent, then dispatches the intent and PSOP snapshot to the Host Agent (execution host) via A2A-T, where the workflow-engine SDK drives the workflow DAG execution; execution by ID uses the captured snapshot without re-searching the workflow.</td>
+      <td>The orchestration-center acts as a thin A2A-T dispatch channel: it searches for or loads the PSOP (Parallel Standard Operating Procedure) by intent, then dispatches the intent and PSOP snapshot to the Host Agent (execution host) via A2A-T, where the workflow-engine-sdk-python drives the workflow DAG (directed acyclic graph) execution; execution by ID uses the captured snapshot without re-searching the workflow.</td>
     </tr>
     <tr>
       <td>Real-time Streaming Execution</td>
@@ -222,7 +222,7 @@ This version includes the modules registry-center, orchestration-center, A2A-T S
     <tr>
       <td>A2A-T Negotiation Integration</td>
       <td>Negotiation Interaction Lifecycle</td>
-      <td>Integrates workflow-engine and a2a-t-sdk: the engine handles A2A task identity, message encapsulation, and negotiation interaction lifecycle, while host callbacks handle A2A-T content generation and semantic validation; supports Task-T, Authorization-T, and Notification-T protocol extension interactions.</td>
+      <td>Integrates workflow-engine-sdk-python and a2a-t-sdk-python: the engine handles A2A task identity, message encapsulation, and negotiation interaction lifecycle, while host callbacks handle A2A-T content generation and semantic validation; supports Task-T, Authorization-T, and Notification-T protocol extension interactions.</td>
     </tr>
     <tr>
       <td rowspan="2">Interface Services</td>
@@ -548,7 +548,7 @@ This version includes the modules registry-center, orchestration-center, A2A-T S
     </tr>
     <tr>
       <td>Host Callback Contract</td>
-      <td>The host injects business decisions by implementing ControlPoint callbacks (on_task, on_route, on_negotiation, on_self_task); the engine never calls an LLM, and A2A-T content generation and semantic validation are performed by the host via a2a-t-sdk.</td>
+      <td>The host injects business decisions by implementing the callback methods (on_task, on_route, on_negotiation, on_self_task) of ControlPoint (the control-point callback interface); the engine never calls an LLM, and A2A-T content generation and semantic validation are performed by the host via a2a-t-sdk.</td>
     </tr>
     <tr>
       <td rowspan="2">Transport and Authentication</td>
@@ -579,7 +579,7 @@ This version includes the modules registry-center, orchestration-center, A2A-T S
     </tr>
     <tr>
       <td>Execution Observation Reporting</td>
-      <td>CenterExecutionReporting/ExecutionReporter report execution events to the orchestration-center sequentially as CloudEvents; the local durable queue supports offline replay and idempotent deduplication; ContentCapture controls the reporting content granularity, with sensitive keys automatically masked.</td>
+      <td>CenterExecutionReporting/ExecutionReporter report execution events to the orchestration-center sequentially as CloudEvents (a CNCF specification for describing event data); the local durable queue supports offline replay and idempotent deduplication; ContentCapture controls the reporting content granularity, with sensitive keys automatically masked.</td>
     </tr>
     <tr>
       <td>Registry Integration</td>
@@ -602,7 +602,7 @@ This version includes the modules registry-center, orchestration-center, A2A-T S
     <tr>
       <td rowspan="3">Stub Agent Fleet</td>
       <td>Stub Agent Service</td>
-      <td>Provides A2A-T stub Agents covering SPN fault handling and AN L4 solution package skill pairs (6 SPN stubs, 20 AN L4 stubs), supporting three reply modes: workflow orchestration, LLM generation, and dataset matching, with built-in paired request-response samples and Task-T/Notification-T templates.</td>
+      <td>Provides two categories of A2A-T stub Agents: 6 scenario stub instances (fault diagnosis, service recovery, energy saving, wireless domain, live streaming, and service assurance, covering scenarios such as SPN dedicated-line fault handling) and 20 AN L4 stub instances (covering all Agent and skill combinations referenced by the 19 SPG solution packages), supporting three reply modes: workflow orchestration, LLM generation, and dataset matching, with built-in paired request-response samples and Task-T/Notification-T templates.</td>
     </tr>
     <tr>
       <td>Gateway Unified Access</td>
@@ -610,12 +610,12 @@ This version includes the modules registry-center, orchestration-center, A2A-T S
     </tr>
     <tr>
       <td>Debug Console</td>
-      <td>Provides a debug console and scenario registry, supporting batch seeding of stub Agent cards into the registry-center with heartbeat reporting; the console REST interface uses JWT authentication.</td>
+      <td>Provides a debug console and scenario registry, supporting batch seeding of stub Agent cards into the registry-center with heartbeat reporting; the console REST interface uses JWT (JSON Web Token) authentication.</td>
     </tr>
     <tr>
       <td rowspan="4">Scenario Demos</td>
       <td>Live Event Broadcasting Assurance Scenario</td>
-      <td>Provides the major-event live broadcast assurance closed-loop scenario definition (live-assurance-demo), where 3 AN L4 Agents collaborate to complete the full flow of assurance execution, energy-saving SLA conflict negotiation, KQI monitoring, and recovery.</td>
+      <td>Provides the major-event live broadcast assurance closed-loop scenario definition (live-assurance-demo), where 3 AN L4 Agents collaborate to complete the full flow of assurance execution, energy-saving SLA (Service Level Agreement) conflict negotiation, KQI (Key Quality Indicator) monitoring, and recovery.</td>
     </tr>
     <tr>
       <td>Energy-saving Scenario Application</td>
@@ -812,7 +812,7 @@ This version of orchestration-center only provides source code, without binary i
 |-----|------|------|
 | a2a-t-sdk | >= 1.2.0,<2 | A2A-T protocol capabilities (content generation and validation, fulfillment negotiation) |
 | a2a-sdk | >= 1.1.2,<2 | A2A protocol implementation (http-server + grpc) |
-| workflow-exec-engine | >= 0.1.2,<0.2 | Workflow execution engine (Host Agent workflow DAG execution and A2A-T transport) |
+| workflow-exec-engine | == 1.0.0 | Workflow execution engine (Host Agent workflow DAG execution and A2A-T transport) |
 | fastapi | >= 0.135.1 | REST API framework |
 | uvicorn | >= 0.42 | ASGI server |
 | pydantic | >= 2.12.5 | Data model validation |
@@ -820,7 +820,7 @@ This version of orchestration-center only provides source code, without binary i
 | python-dotenv | >= 1.1.0 | .env secret loading |
 | loguru | >= 0.7.3 | Logging |
 | PyYAML | >= 6.0.3 | YAML parsing |
-| pymupdf | latest | PDF document parsing |
+| pymupdf | No version constraint | PDF document parsing |
 | psycopg2-binary | >= 2.9.10 | PostgreSQL driver (persistence_mode=postgresql) |
 | PyMySQL | >= 1.1.0,<2 | MySQL driver (persistence_mode=mysql) |
 | DBUtils | >= 3.0,<4 | Database connection pooling (MySQL mode) |
@@ -833,6 +833,7 @@ This version of orchestration-center only provides source code, without binary i
 > **Note:**
 >
 > - See requirements.txt for the complete dependency list.
+> - Dependency names in the table are PyPI package names. a2a-t-sdk is the Python SDK (published from the a2a-t-sdk-python repository) and differs from the Java SDK described in the a2a-t-sdk-java section.
 > - LLM model definitions are in etc/config/models.yaml, with secrets read by name from the process environment or the repository-root .env; A2A-T host-side configuration (A2AT_LLM_*) also reads the repository-root .env; the two are independent with no automatic derivation.
 
 ## a2a-t-sdk-python
@@ -1160,9 +1161,9 @@ The initial release of a2a-t-sdk-java only provides source code, without binary 
 
 ### Deliverables
 
-workflow-engine-sdk-python is delivered in two forms: a PyPI package and source code, with the package name workflow-exec-engine. Source code can be obtained from the [OpenAN community workflow-engine-sdk-python repository](https://github.com/project-openan/workflow-engine-sdk-python).
+workflow-engine-sdk-python is currently released as v1.0.0 and is delivered in two forms: a PyPI package and source code, with the package name workflow-exec-engine available from the [PyPI package page](https://pypi.org/project/workflow-exec-engine/). Source code can be obtained from the [OpenAN community workflow-engine-sdk-python repository](https://github.com/project-openan/workflow-engine-sdk-python).
 
-**Table 1** workflow-engine-sdk-python Deliverable List
+**Table 1** workflow-engine-sdk-python v1.0.0 Deliverable List
 
 <table border="0">
   <thead>
@@ -1188,12 +1189,12 @@ workflow-engine-sdk-python is delivered in two forms: a PyPI package and source 
 
 > **Note:**
 >
-> - Consumers should pin a released package version; the source mainline contains the latest changes after a release and does not represent a version published to PyPI.
+> - Consumers are recommended to use a released package version from PyPI (currently v1.0.0); the source mainline contains the latest changes after a release and does not represent a version published to PyPI.
 > - The Python and Java versions follow the same business contract.
 
 ### Operating System Version Compatibility
 
-**Table 2** workflow-engine-sdk-python Supported Scenarios
+**Table 2** workflow-engine-sdk-python v1.0.0 Supported Scenarios
 
 | Operating System | Version | Architecture | Applicability |
 |---------|------|------|----------|
@@ -1208,7 +1209,7 @@ workflow-engine-sdk-python is delivered in two forms: a PyPI package and source 
 
 ### Runtime Environment Version Compatibility
 
-**Table 3** workflow-engine-sdk-python Runtime Environment Requirements
+**Table 3** workflow-engine-sdk-python v1.0.0 Runtime Environment Requirements
 
 | Software | Version Requirement | Purpose |
 |-----|---------|------|
@@ -1220,7 +1221,7 @@ workflow-engine-sdk-python is delivered in two forms: a PyPI package and source 
 
 ### Core Dependency Version Compatibility
 
-**Table 4** workflow-engine-sdk-python Core Python Dependencies
+**Table 4** workflow-engine-sdk-python v1.0.0 Core Python Dependencies
 
 | Dependency | Version | Purpose |
 |-----|------|------|
@@ -1235,13 +1236,14 @@ workflow-engine-sdk-python is delivered in two forms: a PyPI package and source 
 > **Note:**
 >
 > - See pyproject.toml for the complete dependency list.
+> - a2a-t-sdk in the table is the Python SDK (published from the a2a-t-sdk-python repository) and differs from the Java SDK described in the a2a-t-sdk-java section.
 > - The engine directly uses the latest A2A-T core metadata types to identify protocols, but never calls an LLM, nor does it generate or validate the business content of Task-T, Negotiation-T, Authorization-T, or Notification-T on behalf of the host; these content operations are performed by the host via a2a-t-sdk.
 
 ## openan-demo
 
 ### Deliverables
 
-openan-demo only provides source code in this version, without binary installation packages. Source code can be obtained from the [OpenAN community openan-demo repository](https://github.com/project-openan/openan-demo).
+openan-demo is released together with OpenAN-v26.12 and does not maintain a separate module version number. It only provides source code in this version, without binary installation packages. Source code can be obtained from the [OpenAN community openan-demo repository](https://github.com/project-openan/openan-demo).
 
 **Table 1** openan-demo Deliverable List
 
@@ -1304,17 +1306,18 @@ openan-demo only provides source code in this version, without binary installati
 
 | Dependency | Version | Purpose |
 |-----|------|------|
-| workflow-exec-engine | 0.1.x | Stub Agent workflow orchestration reply mode |
-| a2a-t-sdk | >= 1.2.0,<2 | A2A-T protocol interaction |
-| fastapi | >= 0.115.0 | REST framework for the stub Agent console and integration debugging system |
-| uvicorn | >= 0.30.0 | ASGI server |
-| Fastify (Node.js) | latest | Energy-saving scenario application backend |
-| React | 18 | UI framework for frontend demos and Portal plugins |
-| Vite | latest | Frontend build tooling |
+| workflow-exec-engine | >= 0.1.0 | Stub Agent workflow orchestration reply mode |
+| a2a-t-sdk | >= 1.0.9,<2 | A2A-T protocol interaction |
+| fastapi | >= 0.115,<1 | REST framework for the stub Agent console and integration debugging system |
+| uvicorn | >= 0.34,<1 | ASGI server |
+| Fastify (Node.js) | ^5.12.7 | Energy-saving scenario application backend |
+| React | ^18.3.1 / ^19.2.7 / ^19.3.1 (varies by component) | UI framework for frontend demos and Portal plugins |
+| Vite | ^5.4.0 / ^5.4.11 / ^8.1.1 / ^8.3.4 / ^8.3.8 (varies by component) | Frontend build tooling |
 
 > **Note:**
 >
 > - Component dependencies are independent; see each component directory for complete dependency lists (mockagent/requirements.txt, energy-saving-demo/package.json, etc.).
+> - Python dependency names in the table are PyPI package names, with version ranges taken from the stub Agent fleet (mockagent/requirements.txt); a2a-t-sdk is the Python SDK (published from the a2a-t-sdk-python repository).
 > - The stub Agent fleet and integration debugging system default to SQLite storage; MySQL/PostgreSQL are not required.
 
 

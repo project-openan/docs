@@ -503,7 +503,7 @@ export DB_PASSWORD=$(cat secure_file)
 
 | Configuration Item | Security Requirement | Description |
 |--------|---------|------|
-| **Authentication Method** | caching_sha2_password | MySQL 8.0 default strong password authentication mechanism |
+| **Authentication Method** | caching_sha2_password | MySQL 8.0 default strong password authentication mechanism; clients must be compatible with MySQL 8.0 (supporting the caching_sha2_password authentication plugin) |
 | **Connection Encryption** | SSL enabled | Connection layer encryption |
 | **Access Control** | Least-privilege account | Grant only the permissions required by the business database |
 | **Password Policy** | Strong password | Password injected via the MYSQL_PASSWORD environment variable or a protected .env file, never stored in plaintext configuration |

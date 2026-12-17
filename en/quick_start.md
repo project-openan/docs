@@ -458,6 +458,8 @@ flowchart TD
 
 Open a browser and access `http://localhost:3003`
 
+This is the development access address for a source-code deployment: the frontend is started with `npm run dev` and uses HTTP by default, so access should be limited to local or intranet debugging. Production environments must use HTTPS; see "Production Mode (HTTPS + Login)" in the [Orchestration Center User Guide](https://github.com/project-openan/orchestration-center/blob/main/docs/en/Orchestration%20Center%20User%20Guide.md#23-security-configuration).
+
 2. Log in.
 
 The orchestration-center requires login, including for local HTTP access. In the default file storage mode, log in with the administrator account `admin` and the access password set at deployment (run `python generate_access_password.py` to generate the password hash and write it to the `access_password` configuration item in `etc/conf/server.conf`; there is no built-in default password). For details, see the [Orchestration Center User Guide](https://github.com/project-openan/orchestration-center/blob/main/docs/en/Orchestration%20Center%20User%20Guide.md#23-security-configuration).
@@ -579,7 +581,7 @@ JSON
 
 ### 3.4.1 workflow-engine-sdk-python
 
-workflow-engine-sdk-python (package name workflow-exec-engine) is an embedded workflow execution engine for host Agents, responsible for workflow DAG scheduling, A2A message encapsulation, task and session correlation, remote task waiting, and execution lifecycle; business input interpretation, A2A-T content generation and validation, and routing and negotiation decisions are injected by the host through callbacks. Key features include:
+workflow-engine-sdk-python (package name workflow-exec-engine) is an embedded workflow execution engine for host Agents, responsible for workflow DAG (directed acyclic graph) scheduling, A2A message encapsulation, task and session correlation, remote task waiting, and execution lifecycle; business input interpretation, A2A-T content generation and validation, and routing and negotiation decisions are injected by the host through callbacks. Key features include:
 
 - **PSOP Execution**: Provides the `execute_psop` high-level execution entry and the `WorkflowExecutor` low-level DAG executor, supporting execution topologies such as linear, parallel, conditional jump, and self-loop.
 - **Host Callback Contract**: The host implements `ControlPoint` callbacks (on_task, on_route, on_negotiation, on_self_task) to inject business decisions; the engine never calls an LLM.
@@ -595,6 +597,8 @@ Installation:
 python -m pip install workflow-exec-engine
 ```
 
+Installation is successful when the command exits with code 0 and prints a summary line beginning with `Successfully installed` (containing `workflow-exec-engine-1.0.0`). If the package is already installed, pip prints `Requirement already satisfied: workflow-exec-engine` instead. Run `python -m pip show workflow-exec-engine` to confirm the installed version.
+
 Through these capabilities, host Agents can drive multi-Agent collaboration workflows without building their own workflow execution framework, and interoperate with the orchestration-center and registry-center.
 
 For detailed instructions, see:
@@ -605,7 +609,7 @@ For detailed instructions, see:
 
 openan-demo collects OpenAN scenario demos and integration debugging components, mainly including:
 
-- **mockagent stub Agent fleet**: A2A-T stub Agents covering SPN and AN L4 skill pairs, supporting three reply modes (workflow orchestration, LLM generation, dataset matching), with a debug console; stub cards can be batch-seeded into the registry-center with heartbeat reporting.
+- **mockagent stub Agent fleet**: A2A-T stub Agents covering SPN (Slicing Packet Network) and AN L4 skill pairs, supporting three reply modes (workflow orchestration, LLM generation, dataset matching), with a debug console; stub cards can be batch-seeded into the registry-center with heartbeat reporting.
 - **Live event broadcasting assurance scenario (live-assurance-demo)**: Closed-loop scenario definition for city marathon live broadcast assurance, where 3 AN L4 Agents collaborate to complete assurance execution, energy-saving SLA conflict negotiation, KQI monitoring, and recovery.
 - **Energy-saving scenario application (energy-saving-demo)**: LLM-driven Task-T interactions and Negotiation-T negotiation between the energy-saving Agent and the Network Agent, including price import and charge/discharge plan scheduling.
 - **Observation dashboard (observation-demo)**: A2A-T display dashboard with built-in replay of two end-to-end cases: fault classification and localization, and private line complaint handling.
@@ -615,7 +619,8 @@ openan-demo collects OpenAN scenario demos and integration debugging components,
 Taking the live event broadcasting assurance scenario as an example, the complete demo stack (registry-center + orchestration-center + Portal frontend + scenario Agents) can be brought up with one command:
 
 ```bash
-cd {project path}/openan-demo/mockagent
+git clone https://github.com/project-openan/openan-demo.git
+cd openan-demo/mockagent
 pip install -r requirements.txt
 python scripts/deploy_scenario_portal.py --scenario live-assurance-demo
 ```
