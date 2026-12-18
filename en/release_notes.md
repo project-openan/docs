@@ -685,9 +685,9 @@ The initial release of registry-center only provides source code, without binary
 
 ### Deliverables
 
-This version of orchestration-center only provides source code, without binary installation packages. Source code can be obtained from the [OpenAN community orchestration-center repository](https://github.com/project-openan/orchestration-center/tree/main).
+This version of orchestration-center only provides source code, without binary installation packages. Source code can be obtained from the [OpenAN community orchestration-center repository](https://github.com/project-openan/orchestration-center/tree/v1.2.0).
 
-**Table 1** Orchestration-center v1.0.0 Deliverable List
+**Table 1** Orchestration-center v1.2.0 Deliverable List
 
 <table border="0">
   <thead>
@@ -713,7 +713,7 @@ This version of orchestration-center only provides source code, without binary i
 
 ### Operating System Version Compatibility
 
-**Table 2** Orchestration-center v1.0.0 Supported Scenarios
+**Table 2** Orchestration-center v1.2.0 Supported Scenarios
 
 | Operating System | Version | Architecture | Applicability |
 |---------|------|------|----------|
@@ -729,7 +729,7 @@ This version of orchestration-center only provides source code, without binary i
 
 ### Runtime Environment Version Compatibility
 
-**Table 3** Orchestration-center v1.0.0 Runtime Environment Requirements
+**Table 3** Orchestration-center v1.2.0 Runtime Environment Requirements
 
 | Software | Version Requirement | Purpose |
 |-----|---------|------|
@@ -747,7 +747,7 @@ This version of orchestration-center only provides source code, without binary i
 
 ### Core Dependency Version Compatibility
 
-**Table 4** Orchestration-center v1.0.0 Core Python Dependencies
+**Table 4** Orchestration-center v1.2.0 Core Python Dependencies
 
 | Dependency | Version | Purpose |
 |-----|------|------|
@@ -1118,7 +1118,7 @@ workflow-engine-sdk-python is currently released as v1.0.0 and is delivered in t
     <tr>
       <td>PyPI package</td>
       <td>workflow-exec-engine</td>
-      <td>Released versions can be installed via <code>python -m pip install workflow-exec-engine</code></td>
+      <td>The released version can be installed via <code>python -m pip install workflow-exec-engine==1.0.0</code></td>
     </tr>
     <tr>
       <td>Source Code</td>

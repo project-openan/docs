@@ -594,10 +594,10 @@ workflow-engine-sdk-python (package name workflow-exec-engine) is an embedded wo
 Installation:
 
 ```bash
-python -m pip install workflow-exec-engine
+python -m pip install workflow-exec-engine==1.0.0
 ```
 
-Installation is successful when the command exits with code 0 and prints a summary line beginning with `Successfully installed` (containing `workflow-exec-engine-1.0.0`). If the package is already installed, pip prints `Requirement already satisfied: workflow-exec-engine` instead. Run `python -m pip show workflow-exec-engine` to confirm the installed version.
+Installation is successful when the command exits with code 0 and prints a summary line beginning with `Successfully installed` (containing `workflow-exec-engine-1.0.0`). If the package is already installed, pip prints `Requirement already satisfied: workflow-exec-engine==1.0.0` instead. Run `python -m pip show workflow-exec-engine` to confirm the installed version.
 
 Through these capabilities, host Agents can drive multi-Agent collaboration workflows without building their own workflow execution framework, and interoperate with the orchestration-center and registry-center.
 
