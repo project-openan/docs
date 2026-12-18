@@ -49,8 +49,6 @@ OpenAN contains 6 modules, forming a complete intelligent agent collaboration fr
 
 6. Telecommunications Skills and Component Library: Responsible for skills, components, knowledge, etc. under various scenarios, contributed and shared by operators and vendors.
 
-> **Note**: OpenAN's first open-source release includes A2A-T SDK, Registration and Orchestration, and Scenario-based Practices modules. Other modules will continue to evolve in subsequent versions.
-
 ![photo](figures/architectural%20diagram.PNG)
 
 # 2 Software Installation Guide
