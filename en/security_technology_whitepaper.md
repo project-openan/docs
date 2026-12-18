@@ -389,9 +389,13 @@ Application security covers mechanisms such as transmission security, authentica
 | **Certificate Authentication** | TLS mutual authentication | Inter-service authentication for high-security scenarios |
 | **Username/Password Authentication** | orchestration-center | Passwords stored as bcrypt hashes with server-side complexity validation; database mode supports user registration and management, file mode uses a single administrator password (bcrypt hash) |
 | **Token Authentication** | API interface | The orchestration-center internal API uses login session cookies (HttpOnly) or an explicit Bearer; external APIs obtain a Bearer access token via /api/v1/auth/token |
-| **JWT Authentication** | registry-center integration interfaces | Reserved integration authentication callback (INTEGRATION_AUTHENTICATE), supporting JWT/OAuth2 custom implementations |
+| **Registry integration authentication** | Integration API | Select mTLS, static bearer tokens, OAuth 2.0 introspection or JWT validation according to deployment policy. Custom providers can implement `INTEGRATION_AUTHENTICATE`. |
 | **Database Authentication** | PostgreSQL | Username/password authentication, scram-sha-256 encryption |
 | **Database Authentication** | MySQL | Username/password authentication, password injected via the MYSQL_PASSWORD environment variable or a protected .env file |
+
+Check the registry's main and integration listeners separately. With `owner.isolation.enabled`, verify the identity source and `owner.validation.mode`. The `relaxed` mode accepts unverified identities. Where registration requires a verified identity, configure `strict` and validate the identity source. Change broadcasts are off by default. Restrict webhook destinations when enabling them. See the [registry configuration example](https://github.com/project-openan/registry-center/blob/v1.2.0/etc/conf/server.conf.example).
+
+Orchestration Center disables guest access by default. Enabling `auth.guest.allowed=true` allows anonymous reads on selected internal endpoints even before a visitor selects guest mode in Portal. Writes, execution, dispatch, administration and protected external APIs still require authorization. Assess data exposure before enabling guest access and test both anonymous reads and restricted operations.
 
 
 #### Authorization Mechanism
@@ -453,8 +457,8 @@ registry-center provides AgentCard signing and verification mechanisms:
 
 | Function | Description |
 |------|------|
-| **Signing Mechanism** | Digitally sign AgentCard upon registration |
-| **Verification Mechanism** | Verify signature upon query, validating data integrity |
+| **Signing** | Registry signing requires a valid certificate and private key. If a signing file is missing, the service may log a warning and start with signing disabled. Check `results[].registrySigned` in the registration or update response to see whether the registry signed each card. |
+| **Verification** | Verify signatures and provenance against the trust policy. Applications requiring signed cards should reject unsigned cards and verification failures. |
 | **Signing Algorithm** | Uses secure signing algorithm (e.g., RSA-SHA256) |
 
 
@@ -668,7 +672,7 @@ OpenAN security design references the following security standards:
 
 | Limitation Item | Description | Recommendation |
 |--------|------|------|
-| **No Complete IAM** | The registry-center has no built-in user management system (only reserved authentication callbacks); the Unified Portal (openan-portal) provides login/user management UIs (authentication carried by orchestration-center backend sessions) | Recommended to integrate external 3A system as needed |
+| **Identity management** | Registry Center authenticates and authorizes operations without maintaining a user directory. Portal account and role management requires database-backed Orchestration Center sessions. | Configure identity providers and grant least privilege. |
 | **No Encrypted Storage** | Database files not forcibly encrypted storage | Recommended to enable database encryption feature |
 | **No Intrusion Detection** | No built-in IDS/IPS functionality | Recommended to deploy intrusion detection system |
 
