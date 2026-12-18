@@ -246,8 +246,11 @@ Inbound traffic:
 |------|------|------|---------|
 | registry-center service | As configured (default HTTPS) | HTTPS | Operations client, orchestration-center |
 | orchestration-center backend | As configured (default HTTP, HTTPS under development) | HTTPS | Operations client |
-| orchestration-center frontend | 3003 | HTTP | Operations client (intranet) |
+| Unified Portal (Nginx) | 8080 (container deployment default) | HTTP | Operations client (intranet; TLS terminated by external gateway) |
+| orchestration-center frontend | 3003 (development and debugging) | HTTP | Operations client (intranet) |
+| registry-center Web console | 3004 (development and debugging, can be embedded into the Unified Portal) | HTTP | Operations client (intranet) |
 | PostgreSQL | 5432 | TCP | OpenAN service nodes |
+| MySQL (optional) | 3306 | TCP | OpenAN service nodes |
 | SSH management | 22 | SSH | System administrator domain |
 
 Outbound traffic: 1024~65535
@@ -330,6 +333,8 @@ Application security covers mechanisms such as transmission security, authentica
 | API interface | HTTPS (TLS 1.2 / TLS 1.3) | External service interfaces enforce HTTPS |
 | LLM interface | HTTPS (TLS 1.2 / TLS 1.3) | Encrypted communication with LLM inference node |
 
+> **Note**: The Unified Portal (openan-portal) serves over HTTP by default (the container listens on 8080). In production, it is recommended that TLS be terminated uniformly by an external gateway or load balancer.
+
 #### TLS Protocol Version Requirements
 
 | Protocol Version | Support Status | Description |
@@ -384,6 +389,7 @@ Application security covers mechanisms such as transmission security, authentica
 | **Certificate Authentication** | TLS mutual authentication | Inter-service authentication for high-security scenarios |
 | **Username/Password Authentication** | orchestration-center | Passwords stored as bcrypt hashes with server-side complexity validation; database mode supports user registration and management, file mode uses a single administrator password (bcrypt hash) |
 | **Token Authentication** | API interface | The orchestration-center internal API uses login session cookies (HttpOnly) or an explicit Bearer; external APIs obtain a Bearer access token via /api/v1/auth/token |
+| **JWT Authentication** | registry-center integration interfaces | Reserved integration authentication callback (INTEGRATION_AUTHENTICATE), supporting JWT/OAuth2 custom implementations |
 | **Database Authentication** | PostgreSQL | Username/password authentication, scram-sha-256 encryption |
 | **Database Authentication** | MySQL | Username/password authentication, password injected via the MYSQL_PASSWORD environment variable or a protected .env file |
 
@@ -402,7 +408,7 @@ Application security covers mechanisms such as transmission security, authentica
 
 | Limitation Item | Default Value | Description |
 |--------|--------|------|
-| **Request Size** | 2MB | Prevent large requests from consuming resources |
+| **Request Size** | 1MB | Prevent large requests from consuming resources |
 | **Request Rate** | Configurable | Prevent request flooding attacks |
 | **Connection Timeout** | Configurable | Prevent connection occupation |
 
@@ -546,16 +552,15 @@ OpenAN provides a self-signed certificate generation tool for development and te
 | **Account Lockout** | Lock account after multiple failed attempts |
 | **Departure Handling** | Promptly delete accounts of departing personnel |
 
-### High-risk Agent Review
+### Agent Content Security and Review
 
-registry-center provides high-risk Agent review functionality:
+registry-center provides AgentCard content security validation and manual review capabilities:
 
-| Review Dimension | Description |
+| Capability | Description |
 |---------|------|
-| **Source Review** | Verify the legitimacy of the Agent source |
-| **Privilege Review** | Review the operation privileges requested by the Agent |
-| **Behavior Review** | Monitor the execution behavior of the Agent |
-| **Risk Assessment** | Evaluate the potential security risks of the Agent |
+| **Content Blacklist Validation** | Automatically identifies and intercepts AgentCards containing malicious intent at the registration stage (prompt injection keywords and high-risk skill description blacklists) |
+| **Manual Review Process** | Configurable via agent_approval_enabled; administrators approve or reject registered AgentCards, with review operations logged |
+| **Integrity Protection** | The registry-center digitally signs AgentCards, and receivers can verify signatures to prevent tampering |
 
 ---
 
@@ -663,7 +668,7 @@ OpenAN security design references the following security standards:
 
 | Limitation Item | Description | Recommendation |
 |--------|------|------|
-| **No Built-in IAM** | No complete identity management system currently | Recommended to integrate external 3A system |
+| **No Complete IAM** | The registry-center has no built-in user management system (only reserved authentication callbacks); the Unified Portal (openan-portal) provides login/user management UIs (authentication carried by orchestration-center backend sessions) | Recommended to integrate external 3A system as needed |
 | **No Encrypted Storage** | Database files not forcibly encrypted storage | Recommended to enable database encryption feature |
 | **No Intrusion Detection** | No built-in IDS/IPS functionality | Recommended to deploy intrusion detection system |
 
