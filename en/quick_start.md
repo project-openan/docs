@@ -53,11 +53,6 @@ OpenAN contains 6 modules, forming a complete intelligent agent collaboration fr
 
 # 2 Software Installation Guide
 
-The overall software installation process is as follows:
-
-
-![photo](figures/installflow.png)
-
 ## 2.1 System Requirements
 
 This project is developed based on Python 3.12. Before compiling and installing, please ensure the target system meets the following requirements:
