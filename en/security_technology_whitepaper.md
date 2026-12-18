@@ -457,7 +457,7 @@ registry-center provides AgentCard signing and verification mechanisms:
 
 | Function | Description |
 |------|------|
-| **Signing** | Enable registry signing and provision a valid certificate and private key. Missing signing files can allow startup with a warning and leave cards with `registrySigned=false`. |
+| **Signing** | Registry signing requires a valid certificate and private key. If a signing file is missing, the service may log a warning and start with signing disabled. Check `results[].registrySigned` in the registration or update response to see whether the registry signed each card. |
 | **Verification** | Verify signatures and provenance against the trust policy. Applications requiring signed cards should reject unsigned cards and verification failures. |
 | **Signing Algorithm** | Uses secure signing algorithm (e.g., RSA-SHA256) |
 
