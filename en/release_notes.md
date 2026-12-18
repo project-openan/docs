@@ -918,7 +918,7 @@ This version's modules include registry-center, orchestration-center, A2A-T SDK 
     <tr>
       <td rowspan="2">Gateway Proxy</td>
       <td>Backend Proxy</td>
-      <td>Uniformly proxies requests to the registry-center (/api/registry-center), orchestration-center (/api/orchestrate, including SSE), and observation-center (/api/observe), and provides direct-compatibility paths for /rest/v1/orchestrate and /rest/v1/registry-center.</td>
+      <td>Portal proxies Registry Center requests under /api/registry-center/ and Orchestration Center requests under /api/orchestrate/ (including SSE). It also supports /rest/v1/registry-center/ and /rest/v1/orchestrate/. The supplied Nginx configuration allows only GET and HEAD on /api/observe/.</td>
     </tr>
     <tr>
       <td>Observation Read-only</td>
