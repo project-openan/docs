@@ -49,8 +49,6 @@ OpenAN contains 6 modules, forming a complete intelligent agent collaboration fr
 
 6. Telecommunications Skills and Component Library: Responsible for skills, components, knowledge, etc. under various scenarios, contributed and shared by operators and vendors.
 
-> **Note**: OpenAN's first open-source release includes A2A-T SDK, Registration and Orchestration, and Scenario-based Practices modules. Other modules will continue to evolve in subsequent versions.
-
 ![photo](figures/architectural%20diagram.PNG)
 
 # 2 Software Installation Guide
@@ -699,8 +697,6 @@ For detailed instructions, see:
 ## 3.6 Observability SDK (observability-sdk-java)
 
 observability-sdk-java is the OpenAN observability SDK for Java applications. It is an embedded library that collects Trace, Metric, and Log signals from multi-agent collaboration processes and exports them via OTLP to an OpenTelemetry Collector. The SDK covers 41 observation signals (Metric 17 / Trace 19 / Log 5), supporting structured logs, automatic A2A protocol span instrumentation, model token usage recording, and W3C cross-process propagation.
-
-### Quick Start
 
 1. Create an SDK instance and collect signals:
 
