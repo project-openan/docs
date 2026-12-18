@@ -128,7 +128,7 @@ The bootstrap node needs the tar tool installed.
 
 OpenAN provides the unified installation tool [openan-installation](https://github.com/project-openan/openan-installation), which completes installation, verification, and uninstallation with a single command, without manually preparing runtimes and dependencies. It supports two types of environments: binary single-node (VM/bare metal) and containerized Kubernetes clusters. Each installation method follows the unified flow of "Preparation → Configuration Items → Installation → Verification → Uninstallation". For detailed instructions, see the [Quick Installation Guide](https://github.com/project-openan/openan-installation/blob/main/docs/en/quick-installation-guide.en.md).
 
-> **Note**: The one-click installation targets platform services such as the registry-center and orchestration-center. The A2A-T SDKs and workflow-engine-sdk-python/java are libraries embedded in host Agent processes and are not covered by one-click installation; see [2.4 A2A-T SDK Offline Installation Steps](#24-a2a-t-sdk-offline-installation-steps), [2.5 workflow-engine-sdk-python Installation](#25-workflow-engine-sdk-python-installation) and [2.6 workflow-engine-sdk-java Installation](#26-workflow-engine-sdk-java-installation).
+> **Note**: The one-click installer deploys platform services such as Registry Center and Orchestration Center. Add SDKs separately to your host application. See [2.4 A2A-T SDK Offline Installation Steps](#24-a2a-t-sdk-offline-installation-steps), [2.5 Python Workflow Engine SDK Installation](#25-python-workflow-engine-sdk-installation) and [2.6 Java Workflow Engine SDK Installation](#26-java-workflow-engine-sdk-installation).
 
 ### 2.2.1 Binary One-Click Installation (VM/Bare Metal)
 
@@ -262,18 +262,20 @@ systemctl status registry-center
 systemctl status orchestration-center
 ```
 
+### Standalone Portal deployment
+
+1. Deploy Registry Center and Orchestration Center v1.2.0 first. Managing multiple users requires PostgreSQL or MySQL. Back up the site and Nginx configuration before upgrading.
+2. Download the [Portal v1.2.0 deployment package](https://github.com/project-openan/openan-portal/releases/download/v1.2.0/openan-portal-v1.2.0.tar.gz) and compare its SHA-256 with the [release page](https://github.com/project-openan/openan-portal/releases/tag/v1.2.0). Extract into an empty directory and run `sha256sum -c SHA256SUMS` there. Once all checks pass, follow `README-DEPLOY-EN.md` to configure the upstream services and run `sudo bash deploy-en.sh`.
+3. Sign in and open the agent list and workflow designer. Run a workflow with reporting enabled and check the node results by execution ID in execution records.
+
 ### Observation Center Manual Installation
 
-The observation center includes a frontend plugin and a backend query service, installed separately:
+Use the bundled Portal plugin for demo data. For live data, build the matching plugin and query service from [observability-center](https://github.com/project-openan/observability-center). Keep the verified Portal package intact.
 
-| Step | Content |
-| ---- | ---- |
-| 1. Frontend plugin build | Obtain source code, run `npm install` and `npm run build:plugin`; artifacts are in `dist-plugin/` |
-| 2. Frontend plugin deployment | Copy all files from `dist-plugin/` to the Portal static directory `plugins/observation-center/` |
-| 3. Backend query service installation | Obtain source code, run `pip install -e .`; configure Prometheus, Jaeger, and OpenSearch connections |
-| 4. Backend query service startup | Run `observability-query-service`; configure `runtime-config.json` to point to the service address |
-
-On success the console outputs `✓ built in X.XXs`; accessing `/healthz` returns `{"status":"ready"}`. If deployed on the same machine as the unified portal, set `PORT=8081` to avoid port conflicts.
+1. Run `npm ci` and `npm run build:plugin` at the repository root. Integrate `dist-plugin/` as the `observation-center` plugin in a custom Portal build. Rebuild and verify the site.
+2. In `observability-query-service/`, create and activate a Python 3.9+ virtual environment and run `python -m pip install -e .`. Set `OBS_ARTIFACT_DIR` to a directory of JSON run reports containing `runId` and `history`. Configure `OBS_PROMETHEUS_URL`, `OBS_JAEGER_URL` and `OBS_OPENSEARCH_URL`. Start `observability-query-service`. It listens on `127.0.0.1:8787` by default.
+3. Copy `runtime-config.template.json` to `plugins/observation-center/runtime-config.json` on the site. Set `obsApi.baseUrl` to the browser-accessible HTTPS origin of an access-controlled query gateway. For same-origin access, set it to the empty string and proxy `/api/v1/observability/` to the query service, preserving the path and required POST methods. The standalone Portal v1.2.0 template allows only GET/HEAD on `/api/observe/` and cannot serve these POST requests.
+4. Run `curl http://127.0.0.1:8787/healthz` on the service host. Inspect `sources` if `status` is `degraded`. Check the task and trace against a known run report in Portal. For an empty task list, check the report directory and time range first.
 
 ### Observability SDK (observability-sdk-java) Manual Installation
 
@@ -305,7 +307,7 @@ The Python SDK source code is in the `a2a-t-sdk-python` repository, and the end-
 
 The Java SDK source code and examples are both in the `a2a-t-sdk-java` repository. Before running, you need to prepare JDK 17+, Maven, and configure an available LLM service address and API Key.
 
-## 2.5 workflow-engine-sdk-python Installation
+## 2.5 Python Workflow Engine SDK Installation
 
 workflow-engine-sdk-python (package name workflow-exec-engine) is not covered by one-click installation: it is delivered as a PyPI package and imported into host Agents after pip installation.
 
@@ -317,11 +319,11 @@ Installation is successful when the command exits with code 0 and prints a summa
 
 Configure an available LLM service address and API Key before running. Requires Python >= 3.12. The SDK is an embedded library deployed with the host application; it has no standalone service process.
 
-## 2.6 workflow-engine-sdk-java Installation
+## 2.6 Java Workflow Engine SDK Installation
 
 workflow-engine-sdk-java is a workflow execution engine (Java implementation) running as an embedded library inside the host Agent. It provides PSOP workflow DAG execution, A2A/A2A-T transport and authentication, execution observation reporting, and orchestration-center/registry-center integration; business content generation and validation are injected by the host through callbacks (used together with a2a-t-sdk). The engine ships no installer, is not covered by one-click installation, and is imported into the host Agent project as Maven artifacts.
 
-How to import: add the dependencies to the host project's pom.xml (groupId: `net.openan.workflow.sdk`, modules: `workflow-engine`, `spring-boot-starter`); the source code and examples are in the `workflow-engine-sdk-java` repository ([repository address](https://github.com/project-openan/workflow-engine-sdk-java)). Before running, prepare JDK 17+ and Maven 3.6+. The engine itself does not call LLMs; when host callbacks are used together with a2a-t-sdk, configure an available LLM service address and API Key.
+Use JDK 17+ and add `net.openan.workflow.sdk:workflow-engine:1.0.0` to the host Maven project. For Spring Boot server auto-configuration, use `net.openan.workflow.sdk:spring-boot-starter:1.0.0`. See the [integration examples](https://github.com/project-openan/workflow-engine-sdk-java/tree/v1.0.0/samples).
 
 Installation is successful when `mvn dependency:get -Dartifact=net.openan.workflow.sdk:workflow-engine:1.0.0` exits with code 0 (the artifact resolves and downloads from Maven Central), or when the build finishes with `BUILD SUCCESS` after adding the dependencies above to the host project's pom.xml and running `mvn compile`.
 
@@ -429,6 +431,7 @@ The registry-center is a service focused on unified Agent management, supporting
 - **Update Specified AgentCard**: Update information of a specified AgentCard.
 - **Delete Specified AgentCard**: Delete AgentCards that are no longer in use.
 - **Semantic Search for AgentCard**: Search for matching AgentCards based on natural language semantics.
+- **Health and notifications**: Enable `heartbeat.enabled` and `broadcast.enabled` as needed. Check heartbeat history and configure `broadcast.callback.allowlist` before subscribing to changes.
 
 Through these features, the registry-center helps users efficiently integrate, maintain, and discover various Agents, providing foundational capabilities for upper-level orchestration and collaboration.
 
@@ -440,7 +443,7 @@ The orchestration-center is a visual orchestration platform for multi-agent coll
 - **Agent Management**: Retrieves the full AgentCard list, facilitating understanding of available capabilities and invocation methods.
 - **Natural Language PSOP Generation**: Generates executable orchestration flows directly from natural language intents.
 - **Intent-based PSOP Retrieval**: Retrieves matching historical workflows based on natural language descriptions.
-- **Real-time Flow Execution**: Supports starting PSOP execution in streaming mode, with real-time progress push for monitoring and debugging.
+- **Execution and replay**: Preview and confirm agent assignments for role-based workflows. Hosts execute the PSOP and, when configured, report events over REST. Review received node states and result summaries by execution ID or subscribe to progress over SSE.
 
 ### 3.1.1 Start Services
 #### 3.1.1.1 Start registry-center Service
@@ -526,7 +529,9 @@ This is the development access address for a source-code deployment: the fronten
 
 2. Log in.
 
-The orchestration-center requires login, including for local HTTP access. In the default file storage mode, log in with the administrator account `admin` and the access password set at deployment (run `python generate_access_password.py` to generate the password hash and write it to the `access_password` configuration item in `etc/conf/server.conf`; there is no built-in default password). For details, see the [Orchestration Center User Guide](https://github.com/project-openan/orchestration-center/blob/main/docs/en/Orchestration%20Center%20User%20Guide.md#23-security-configuration).
+Orchestration Center requires login by default, including for local HTTP access. In the default file storage mode, log in with the administrator account `admin` and the access password set at deployment (run `python generate_access_password.py` to generate the password hash and write it to the `access_password` configuration item in `etc/conf/server.conf`; there is no built-in default password). For details, see the [Orchestration Center User Guide](https://github.com/project-openan/orchestration-center/blob/main/docs/en/Orchestration%20Center%20User%20Guide.md#23-security-configuration).
+
+> Enable `auth.guest.allowed=true` only where anonymous access to internal data is acceptable. Guests cannot execute, dispatch, write or administer users.
 
 3.  Configure service address.
 
@@ -658,7 +663,7 @@ workflow-engine-sdk-python (package name workflow-exec-engine) is an embedded wo
 - **Protocol Extensions**: `ExtensionSender` supports Authorization-T and Notification-T extension interactions.
 - **Orchestration-center Integration**: `search_psop`/`load_psop` search and load workflows by intent; `OrchestrationAccountAuth` handles account authentication and token renewal.
 - **Execution Observation Reporting**: `CenterExecutionReporting` reports execution events to the orchestration-center sequentially as CloudEvents; the local durable queue supports offline replay, and sensitive keys are automatically masked.
-- **Registry Integration**: `RegistryClient` retrieves AgentCards and PSOP resources.
+- **Resource loading**: Use `RegistryClient` for AgentCards from Registry Center. Use `search_psop` and `load_psop` to search and load PSOPs from Orchestration Center.
 
 Through these capabilities, host Agents can drive multi-Agent collaboration workflows without building their own workflow execution framework, and interoperate with the orchestration-center and registry-center.
 
@@ -673,7 +678,8 @@ workflow-engine-sdk-java is an embedded workflow execution engine for host Agent
 - **PSOP Workflow Execution**: `ExecutePsop` provides the `ExecutePsop.builder().execute()` high-level execution entry, with the embedded `WorkflowExecutor` DAG executor, supporting execution topologies such as linear, parallel, conditional jump, and self-loop.
 - **Host Callback Contract**: The host implements `ControlPoint` callbacks (onTask, onSelfTask, onRoute, onNegotiation) to inject business decisions; the engine never calls an LLM.
 - **A2A Transport and Authentication**: `A2ATransport` encapsulates A2A/A2A-T transport, supporting TLS and mutual authentication; Agents declaring securitySchemes get automatic login and token management.
-- **orchestration-center/registry-center Integration**: `ExecutePsop`/`LoadPsop` search and execute orchestration-center workflows by intent; `RegistryClient` retrieves AgentCards and PSOP resources.
+- **Loading and execution**: Fetch AgentCards from Registry Center with `RegistryClient`. Use `LoadPsop` to search and load PSOPs from Orchestration Center and `ExecutePsop` to run them in the host.
+- **Reporting and telemetry**: `CenterExecutionReporting` reports execution events to Orchestration Center. Hosts can also inject `Observability` for workflow and step spans and metrics.
 - **Spring Boot Integration**: spring-boot-starter provides A2A server auto-configuration (AgentCard, RestHandler, event bus, A2AController, etc.).
 
 Through these capabilities, Java host Agents can drive multi-Agent collaboration without building their own workflow execution framework, and interoperate with the orchestration-center and registry-center. For detailed instructions, see:
