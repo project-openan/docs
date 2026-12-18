@@ -36,7 +36,7 @@ OpenAN version numbering uses year and month as the version number, allowing use
 
 # Version Introduction
 
-This version includes the modules registry-center, orchestration-center, A2A-T SDK (a2a-t-sdk-python, a2a-t-sdk-java), and Workflow Engine SDK (workflow-engine-sdk-python).
+This version includes the modules registry-center, orchestration-center, A2A-T SDK (a2a-t-sdk-python, a2a-t-sdk-java), knowledge-service, observation-center, Workflow Engine SDK (workflow-engine-sdk-python), and Observability SDK (observability-sdk-java).
 
 - The main features of registry-center are shown in [Table 1](#table_registry_features). For detailed information on feature descriptions, please refer to [Registry-center User Guide](https://github.com/project-openan/registry-center/blob/main/docs/en/Registry%20Center%20User%20Guide.md).
   
@@ -47,6 +47,10 @@ This version includes the modules registry-center, orchestration-center, A2A-T S
 - The main features of a2a-t-sdk-java are shown in [Table 4](#table_a2at_java_features). For detailed information on feature descriptions, please refer to [a2a-t-sdk-java User Guide](https://github.com/project-openan/a2a-t-sdk-java/blob/main/docs/en/user_guide.md).
 
 - The main features of workflow-engine-sdk-python are shown in [Table 5](#table_workflow_engine_sdk_features). For detailed information on feature descriptions, please refer to the [workflow-engine-sdk-python repository](https://github.com/project-openan/workflow-engine-sdk-python).
+
+- The main features of observation-center are shown in [Table 6](#table_observation_center_features). For detailed information on feature descriptions, please refer to the [Observation Center User Guide](https://github.com/project-openan/observability-center/blob/main/docs/en/Observation%20Center%20User%20Guide.md).
+
+- The main features of observability-sdk-java are shown in [Table 7](#table_observability_sdk_features). For detailed information on feature descriptions, please refer to the [observability-sdk-java repository](https://github.com/project-openan/observability-sdk-java).
 
 **Table 1** Registry-center Feature List<a id="table_registry_features" href="#"></a>
 <table border="0">
@@ -583,6 +587,112 @@ This version includes the modules registry-center, orchestration-center, A2A-T S
       <td>Registry Integration</td>
       <td>AgentCard Retrieval</td>
       <td>RegistryClient retrieves AgentCards and PSOP resources, using its own token and TLS identity.</td>
+    </tr>
+  </tbody>
+</table>
+
+**Table 6** Observation Center v1.0.0 Feature List<a id="table_observation_center_features" href="#"></a>
+<table border="0">
+  <thead>
+    <tr>
+      <th>Category</th>
+      <th>Feature</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td rowspan="3">Collaboration task traces</td>
+      <td>Task list</td>
+      <td>Displays execution status, type aggregation, and trend charts for all collaboration tasks, with status and automation flag filters.</td>
+    </tr>
+    <tr>
+      <td>Task detail</td>
+      <td>Left panel shows collaboration topology; right panel provides Metric, Trace, Log, and Signal Dictionary tabs.</td>
+    </tr>
+    <tr>
+      <td>Collaboration topology</td>
+      <td>SVG topology showing coordinator agent to participating agents; edges aggregated by message type, error paths highlighted in red.</td>
+    </tr>
+    <tr>
+      <td rowspan="2">Three-dimension observation</td>
+      <td>17 Metric observation signals</td>
+      <td>Covers A2A-T message dimension (9 signals), collaborative workflow dimension (4 signals), and agent dimension (4 signals), displayed as category bar charts with hover breakdowns.</td>
+    </tr>
+    <tr>
+      <td>Span tree</td>
+      <td>Nested by parentSpanID; nodes carry span kind badges and associated logs, with expand/collapse support.</td>
+    </tr>
+    <tr>
+      <td rowspan="2">Data sources</td>
+      <td>Query-service live data</td>
+      <td>Backend query service reads OTLP (OpenTelemetry Protocol) Trace, OTLP Log, and Prometheus range Metric data from Prometheus, Jaeger, and OpenSearch.</td>
+    </tr>
+    <tr>
+      <td>Built-in mock data</td>
+      <td>Automatically falls back to build-time generated mock data when query service is not configured, without affecting page browsing and feature exploration.</td>
+    </tr>
+    <tr>
+      <td rowspan="2">Runtime configuration</td>
+      <td>Five-level config priority</td>
+      <td>URL params > global variables > deployment config file > legacy global variables > built-in defaults; switch environments by replacing config file only.</td>
+    </tr>
+    <tr>
+      <td>Third-party component entry</td>
+      <td>Langfuse, Grafana, Prometheus self-hosted site entry cards, click to open in new tab.</td>
+    </tr>
+  </tbody>
+</table>
+
+**Table 7** observability-sdk-java Feature List<a id="table_observability_sdk_features" href="#"></a>
+<table border="0">
+  <thead>
+    <tr>
+      <th>Category</th>
+      <th>Feature</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td rowspan="3">Signal collection</td>
+      <td>Trace signals</td>
+      <td>Covers workflow, step, substep, and A2A protocol operation spans; supports W3C Trace Context cross-process propagation.</td>
+    </tr>
+    <tr>
+      <td>Metric signals</td>
+      <td>17 Metric indicators covering workflow, A2A-T message, and agent dimensions; supports Counter and Histogram (including native histogram).</td>
+    </tr>
+    <tr>
+      <td>Log signals</td>
+      <td>Structured business logs and general OTLP logs; supports Log4j2 bridge.</td>
+    </tr>
+    <tr>
+      <td rowspan="2">OTLP export</td>
+      <td>Multi-protocol export</td>
+      <td>Supports OTLP gRPC and HTTP/Protobuf; configurable TLS, mTLS, custom headers, and export timeout.</td>
+    </tr>
+    <tr>
+      <td>Runtime management</td>
+      <td>Supports setEnabled hot-swap, updateExporters runtime update, diagnosticSummary diagnostics.</td>
+    </tr>
+    <tr>
+      <td rowspan="2">Security & redaction</td>
+      <td>Payload suppression</td>
+      <td>captureA2aPayloads(false) omits A2A request/response attributes and replaces log bodies.</td>
+    </tr>
+    <tr>
+      <td>Sensitive data redaction</td>
+      <td>redactSensitiveData(true) redacts bearer tokens, passwords, API keys in string attribute values and log bodies.</td>
+    </tr>
+    <tr>
+      <td rowspan="2">Integration adapters</td>
+      <td>A2A Java adapter</td>
+      <td>observability-sdk-a2a-java wraps A2A Java transport, auto-creates protocol operation spans and injects W3C context.</td>
+    </tr>
+    <tr>
+      <td>Log4j2 adapter</td>
+      <td>observability-sdk-log4j2 provides a Log4j2 Appender that filters by Marker and forwards structured logs.</td>
     </tr>
   </tbody>
 </table>
@@ -1179,6 +1289,120 @@ workflow-engine-sdk-python is currently released as v1.0.0 and is delivered in t
 > - See pyproject.toml for the complete dependency list.
 > - a2a-t-sdk in the table is the Python SDK (published from the a2a-t-sdk-python repository) and differs from the Java SDK described in the a2a-t-sdk-java section.
 > - The engine directly uses the latest A2A-T core metadata types to identify protocols, but never calls an LLM, nor does it generate or validate the business content of Task-T, Negotiation-T, Authorization-T, or Notification-T on behalf of the host; these content operations are performed by the host via a2a-t-sdk.
+
+
+## Observation Center
+
+### Deliverables
+
+The observation center's first release provides source code only, with no binary installation packages. Source code is available from the [OpenAN community observation-center repository](https://github.com/project-openan/observability-center).
+
+**Table 1** Observation Center v1.0.0 Deliverable List
+
+| Deliverable | Name | Description |
+| ---- | ---- | ---- |
+| Source code | observability-center source | Contains frontend plugin (React + Vite), backend query service (Python), and complaint-observability-demo example |
+
+> **Note:**
+>
+> - Frontend plugin build artifacts are UMD bundles deployed to the Portal static directory.
+> - Backend query service requires Python 3.9+ and running Prometheus, Jaeger, and OpenSearch storage backends.
+
+### Operating System Compatibility
+
+**Table 2** Observation Center v1.0.0 Supported Scenarios
+
+| OS | Version | Architecture | Notes |
+|---------|------|------|----------|
+| openEuler | 22.03 LTS SP3 | x86_64, ARM64 | Recommended for production |
+| Ubuntu | 22.04 | x86_64, ARM64 | Production ready |
+| Windows | Windows 10/11 | x86_64 | Development only |
+
+### Runtime Environment Compatibility
+
+**Table 3** Observation Center v1.0.0 Runtime Environment Requirements
+
+| Software | Version Requirement | Usage |
+|-----|---------|------|
+| Node.js | >= 18 | Frontend plugin build |
+| Python | >= 3.9 | Backend query service runtime |
+| OpenTelemetry Collector | >= 0.95 | Receives OTLP signals from the SDK and forwards to storage backends |
+| Data Prepper | >= 2.8 | Writes Collector-forwarded Trace/Log data to Jaeger and OpenSearch |
+| Prometheus | >= 2.40 | Metric data storage backend (optional) |
+| Jaeger | >= 1.50 | Trace data storage backend (optional) |
+| OpenSearch | >= 2.11 | Log data storage backend (optional) |
+
+> **Note:**
+>
+> - The frontend plugin can run without a backend service (using built-in mock data); the backend service is deployed only when live data is needed.
+> - All three storage backends are optional; when not deployed, the query service returns unavailable status for that data source without affecting other data sources.
+
+
+## Observability SDK (observability-sdk-java)
+
+### Deliverables
+
+observability-sdk-java v1.0.0 is delivered as Maven Central artifacts and source code. Artifacts are available from [Maven Central](https://repo1.maven.org/maven2/net/openan/observability-sdk/); source code is available from the [OpenAN community observability-sdk-java repository](https://github.com/project-openan/observability-sdk-java).
+
+**Table 1** observability-sdk-java v1.0.0 Deliverable List
+
+| Deliverable | Name | Description |
+|---------|------|------|
+| Maven Central artifact | `net.openan:observability-sdk:1.0.0` | Core SDK |
+| Maven Central artifact | `net.openan:observability-sdk-a2a-java:1.0.0` | A2A Java adapter |
+| Maven Central artifact | `net.openan:observability-sdk-log4j2:1.0.0` | Log4j2 adapter |
+| Source code | observability-sdk-java source | Full source code, including examples (examples/, consumer-smoke) |
+
+> **Note:**
+>
+> - The published `1.0.0` version from Maven Central is recommended; the source `main` branch may contain post-release changes.
+> - The core SDK and both adapters are published to Maven Central at version `1.0.0`.
+
+### Operating System Compatibility
+
+**Table 2** observability-sdk-java v1.0.0 Supported Scenarios
+
+| OS | Version | Architecture | Notes |
+|---------|------|------|----------|
+| openEuler | 22.03 LTS SP3 | x86_64, ARM64 | Recommended for production |
+| Ubuntu | 22.04 | x86_64, ARM64 | Production ready |
+| Windows | Windows 10/11 | x86_64 | Development only |
+
+> **Note:**
+>
+> - The SDK is an embedded Java library deployed with the host application; it has no standalone service process; OS compatibility depends on the host application.
+> - Production deployment must be on Linux; Windows is for development only.
+
+### Runtime Environment Compatibility
+
+**Table 3** observability-sdk-java v1.0.0 Runtime Environment Requirements
+
+| Software | Version Requirement | Usage |
+|-----|---------|------|
+| JDK | >= 17 | SDK compilation and runtime |
+| OpenTelemetry | 1.69.0 | SDK direct dependency |
+| A2A Java | 1.2.0.Final | A2A adapter direct dependency |
+| Log4j2 | >= 2.26.1 | Log4j2 adapter build dependency (provided by application at runtime) |
+
+> **Note:**
+>
+> - The core SDK has no framework dependencies; the A2A adapter depends on A2A Java 1.2.0.Final; the Log4j2 adapter requires Log4j2 Core provided by the application at runtime.
+> - Requires an OpenTelemetry Collector to receive OTLP signals and forward to storage backends.
+
+### Core Dependencies
+
+**Table 4** observability-sdk-java v1.0.0 Core Dependencies
+
+| Dependency | Version | Usage |
+|-----|------|------|
+| io.opentelemetry:opentelemetry-api | 1.69.0 | OpenTelemetry API |
+| io.opentelemetry:opentelemetry-sdk | 1.69.0 | OpenTelemetry SDK |
+| io.opentelemetry:opentelemetry-exporter-otlp | 1.69.0 | OTLP exporter |
+| org.a2a-sdk:a2a-java | 1.2.0.Final | A2A protocol implementation (adapter) |
+
+> **Note:**
+>
+> - See each module's pom.xml for the complete dependency list.
 
 
 # CVE Vulnerabilities

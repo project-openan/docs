@@ -240,7 +240,11 @@ During uninstallation, choose whether to clean up the data as prompted.
 
 ## 2.3 Manual Installation
 
-Applicable to scenarios that require customized systemd service management, connecting to an existing database cluster, or component-by-component source-level deployment. For detailed steps, see the [Manual Installation Guide](https://github.com/project-openan/openan-installation/blob/main/docs/en/manual-installation-guide.en.md), completed in the following order:
+Applicable to scenarios that require customized systemd service management, connecting to an existing database cluster, or component-by-component source-level deployment. For detailed steps, see the [Manual Installation Guide](https://github.com/project-openan/openan-installation/blob/main/docs/en/manual-installation-guide.en.md).
+
+### Registry-center and Orchestration-center
+
+Complete the following steps in order:
 
 | Step | Content |
 | ---- | ---- |
@@ -255,6 +259,31 @@ After installation, confirm the service status with the following commands; `act
 systemctl status registry-center
 systemctl status orchestration-center
 ```
+
+### Observation Center Manual Installation
+
+The observation center includes a frontend plugin and a backend query service, installed separately:
+
+| Step | Content |
+| ---- | ---- |
+| 1. Frontend plugin build | Obtain source code, run `npm install` and `npm run build:plugin`; artifacts are in `dist-plugin/` |
+| 2. Frontend plugin deployment | Copy all files from `dist-plugin/` to the Portal static directory `plugins/observation-center/` |
+| 3. Backend query service installation | Obtain source code, run `pip install -e .`; configure Prometheus, Jaeger, and OpenSearch connections |
+| 4. Backend query service startup | Run `observability-query-service`; configure `runtime-config.json` to point to the service address |
+
+On success the console outputs `✓ built in X.XXs`; accessing `/healthz` returns `{"status":"ready"}`. If deployed on the same machine as the unified portal, set `PORT=8081` to avoid port conflicts.
+
+### Observability SDK (observability-sdk-java) Manual Installation
+
+The observability SDK is a Java embedded library built via Maven:
+
+| Step | Content |
+| ---- | ---- |
+| 1. Prerequisites | JDK 17+, Maven 3.6+ |
+| 2. Source build | Obtain source code, run `mvn -B -ntp clean install`; artifacts are installed to the local Maven repository |
+| 3. Add dependency | Add `net.openan:observability-sdk:1.0.0` to the application's `pom.xml` |
+
+Alternatively, use the published `1.0.0` version from Maven Central directly, without building from source.
 
 ---
 
@@ -276,7 +305,21 @@ The Java SDK source code and examples are both in the `a2a-t-sdk-java` repositor
 
 ---
 
-## 2.5 Knowledge-service Installation
+## 2.5 Workflow Engine SDK Installation
+
+The Workflow Engine SDK (workflow-engine-sdk-python, package name `workflow-exec-engine`) is an embedded workflow execution engine for host agents. It is published on PyPI and can be installed via pip:
+
+```bash
+python -m pip install workflow-exec-engine==1.0.0
+```
+
+Installation is successful when the command exits with code 0 and prints a summary line beginning with `Successfully installed` (containing `workflow-exec-engine-1.0.0`). If the package is already installed, pip prints `Requirement already satisfied: workflow-exec-engine==1.0.0` instead. Run `python -m pip show workflow-exec-engine` to confirm the installed version.
+
+Requires Python >= 3.12. The SDK is an embedded library deployed with the host application; it has no standalone service process.
+
+---
+
+## 2.6 Knowledge-service Installation
 
 knowledge-service is deployed independently with Docker Compose. The deployment runs four services: `postgresql` with pgvector, `opensearch`, `backend`, and `web`. The following commands run in the repository root on the deployment host.
 
@@ -591,17 +634,66 @@ workflow-engine-sdk-python (package name workflow-exec-engine) is an embedded wo
 - **Execution Observation Reporting**: `CenterExecutionReporting` reports execution events to the orchestration-center sequentially as CloudEvents; the local durable queue supports offline replay, and sensitive keys are automatically masked.
 - **Registry Integration**: `RegistryClient` retrieves AgentCards and PSOP resources.
 
-Installation:
-
-```bash
-python -m pip install workflow-exec-engine==1.0.0
-```
-
-Installation is successful when the command exits with code 0 and prints a summary line beginning with `Successfully installed` (containing `workflow-exec-engine-1.0.0`). If the package is already installed, pip prints `Requirement already satisfied: workflow-exec-engine==1.0.0` instead. Run `python -m pip show workflow-exec-engine` to confirm the installed version.
-
 Through these capabilities, host Agents can drive multi-Agent collaboration workflows without building their own workflow execution framework, and interoperate with the orchestration-center and registry-center.
 
 For detailed instructions, see:
 
 - [workflow-engine-sdk-python repository](https://github.com/project-openan/workflow-engine-sdk-python)
+
+## 3.5 Observation Center
+
+The Observation Center is an OpenAN Portal observability plugin that displays Trace, Metric, and Log signals from multi-agent collaboration processes, organized by collaboration task. It consists of a frontend plugin and a backend query service; the frontend is built with Node.js, and the backend query service is Python-based, reading stored signal data from Prometheus, Jaeger, and OpenSearch at runtime.
+
+The Observation Center presents 41 observation signals (Metric 17 / Trace 19 / Log 5), covering A2A-T message, collaborative workflow, and agent dimensions, displayed as category bar charts with hover breakdowns.
+
+For detailed instructions, see:
+
+- [Observation Center User Guide](https://github.com/project-openan/observability-center/blob/main/docs/en/Observation%20Center%20User%20Guide.md)
+
+## 3.6 Observability SDK (observability-sdk-java)
+
+observability-sdk-java is the OpenAN observability SDK for Java applications. It is an embedded library that collects Trace, Metric, and Log signals from multi-agent collaboration processes and exports them via OTLP to an OpenTelemetry Collector. The SDK covers 41 observation signals (Metric 17 / Trace 19 / Log 5), supporting structured logs, automatic A2A protocol span instrumentation, model token usage recording, and W3C cross-process propagation.
+
+### Quick Start
+
+1. Create an SDK instance and collect signals:
+
+```java
+var config = SdkConfig.builder()
+    .serviceName("my-agent")
+    .endpoint("http://localhost:4318")
+    .protocol("http/protobuf")
+    .build();
+var sdk = ObservabilitySdk.start(config);
+var observe = sdk.observe();
+```
+
+2. Record a Trace span:
+
+```java
+try (var span = observe.trace("workflow", SignalKind.INTERNAL, Map.of("workflow.type", "fault-diagnosis"));
+     var scope = span.makeCurrent()) {
+    // business logic
+    observe.metric("workflow.duration", 0.18, Map.of("workflow.type", "fault-diagnosis", "workflow.status", "completed"), span);
+    span.ok();
+}
+```
+
+3. Record a Log:
+
+```java
+observe.log("agent.lcm", LogSeverity.INFO, "agent completed", Map.of("gen_ai.agent.name", "diagnosis-agent"));
+```
+
+4. Shut down (flush before exit for short-lived processes):
+
+```java
+sdk.flush(10, TimeUnit.SECONDS);
+sdk.close();
+```
+
+For detailed instructions, see:
+
+- [observability-sdk-java API Reference](https://github.com/project-openan/observability-sdk-java/blob/main/doc/en/api-reference.md)
+- [observability-sdk-java Development Guide](https://github.com/project-openan/observability-sdk-java/blob/main/doc/en/development-guide.md)
 
