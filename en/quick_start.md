@@ -692,8 +692,6 @@ For detailed instructions, see:
 
 observability-sdk-java is the OpenAN observability SDK for Java applications. It is an embedded library that collects Trace, Metric, and Log signals from multi-agent collaboration processes and exports them via OTLP to an OpenTelemetry Collector. The SDK covers 41 observation signals (Metric 17 / Trace 19 / Log 5), supporting structured logs, automatic A2A protocol span instrumentation, model token usage recording, and W3C cross-process propagation.
 
-### Quick Start
-
 1. Create an SDK instance and collect signals:
 
 ```java
