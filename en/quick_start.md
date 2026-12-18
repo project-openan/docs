@@ -128,7 +128,7 @@ The bootstrap node needs the tar tool installed.
 
 OpenAN provides the unified installation tool [openan-installation](https://github.com/project-openan/openan-installation), which completes installation, verification, and uninstallation with a single command, without manually preparing runtimes and dependencies. It supports two types of environments: binary single-node (VM/bare metal) and containerized Kubernetes clusters. Each installation method follows the unified flow of "Preparation → Configuration Items → Installation → Verification → Uninstallation". For detailed instructions, see the [Quick Installation Guide](https://github.com/project-openan/openan-installation/blob/main/docs/en/quick-installation-guide.en.md).
 
-> **Note**: The one-click installation targets platform services such as the registry-center and orchestration-center. The A2A-T SDKs and workflow-engine-sdk-python/java are libraries embedded in host Agent processes and are not covered by one-click installation; see [2.4 A2A-T SDK Offline Installation Steps](#24-a2a-t-sdk-offline-installation-steps), [2.5 workflow-engine-sdk-python Installation](#25-workflow-engine-sdk-python-installation) and [2.6 workflow-engine-sdk-java Installation](#26-workflow-engine-sdk-java-installation).
+> **Note**: The one-click installer deploys platform services such as Registry Center and Orchestration Center. Add SDKs separately to your host application. See [2.4 A2A-T SDK Offline Installation Steps](#24-a2a-t-sdk-offline-installation-steps), [2.5 Python Workflow Engine SDK Installation](#25-python-workflow-engine-sdk-installation) and [2.6 Java Workflow Engine SDK Installation](#26-java-workflow-engine-sdk-installation).
 
 ### 2.2.1 Binary One-Click Installation (VM/Bare Metal)
 
