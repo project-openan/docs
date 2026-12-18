@@ -18,7 +18,7 @@ SPDX-License-Identifier: Apache-2.0
 -->
 # Release Notes
 
-This document is the release notes for OpenAN-v26.12.
+This document is the release notes for OpenAN 2026 Winter.
 
 # Introduction
 
@@ -32,11 +32,27 @@ OpenAN is an autonomous network open source project collection, supporting the d
 
 # User Notes
 
-OpenAN version numbering uses year and month as the version number, allowing users to understand the release time. For example, v26.06 indicates the release time is June 2026.
+OpenAN version numbering uses year and season as the version number, allowing users to understand the release time. For example, 2026 Winter indicates the release time is winter 2026.
 
 # Version Introduction
 
 This version's modules include registry-center, orchestration-center, A2A-T SDK (a2a-t-sdk-python, a2a-t-sdk-java), knowledge-service, Workflow Engine SDK (workflow-engine-sdk-python, workflow-engine-sdk-java), observation-center, Observability SDK (observability-sdk-java), and Unified Portal (openan-portal).
+
+**Table 0** 2026 Winter Module Change Overview
+
+| Module | Version | Change Type | Change Description (2026 Winter vs v26.06) | Repository |
+| --- | --- | --- | --- | --- |
+| Registry Center | v1.2.0 | Enhancement | Enhanced agent registration, discovery, and lifecycle management. Supports agent approval/publishing, removal/deprecation, heartbeat detection, health status management, precise query, semantic search, knowledge graph query, and operation audit. | registry-center |
+| Orchestration Center | v1.2.0 | Enhancement | Enhanced agent workflow orchestration and management. Supports intent-based or predefined-flow PSOP generation, visual orchestration, intent-driven retrieval, sandbox verification, and BPMN 2.0 export. Provides workflow dispatch, execution record storage, and node-level execution replay. | orchestration-center |
+| a2a-t-sdk-python | v1.2.3 | Enhancement | Full implementation of A2A-T protocol four extension packages, aligned with TMF A2A-T Specification (IG1453, IG1453A). Added multi-agent collaborative observability (traces, metrics, logs) with OpenTelemetry compatibility and W3C trace context propagation. Includes pre-built Structured Prompt templates for wireless energy saving, IP RAN fault handling, wireless fault handling, and dedicated line complaint handling. | a2a-t-sdk-python |
+| a2a-t-sdk-java | v1.2.3 | Enhancement | Java SDK full implementation of A2A-T protocol four extension packages, aligned with TMF A2A-T Specification. Added multi-agent collaborative observability with OpenTelemetry compatibility. | a2a-t-sdk-java |
+| Knowledge Service | v1.0.0 | New | New OpenAN Knowledge Service providing document knowledge base and graph knowledge base, retrieval flow orchestration, and knowledge-base Q&A. Includes Knowledge Studio frontend and FastAPI backend, with PostgreSQL (pgvector) for business data and vectors, and OpenSearch for keyword search. | knowledge-service |
+| Workflow Engine SDK (Python) | v1.0.0 | New | New Python workflow execution engine SDK. Supports PSOP dynamic loading and parsing, DAG dependency analysis, parallel task scheduling, A2A-T protocol interaction, execution state management, async event notification, and workflow execution reporting to orchestration center. | workflow-engine-sdk-python |
+| Workflow Engine SDK (Java) | v1.0.0 | New | New Java workflow execution engine SDK. Supports PSOP dynamic loading and parsing, DAG dependency analysis, parallel task scheduling, A2A-T protocol interaction, execution state management, event callback, execution reporting, Spring Boot integration, and workflow observability. | workflow-engine-sdk-java |
+| Unified Portal | v1.2.0 | New | New OpenAN Unified Portal providing plugin-based unified access to component services. Supports agent management, workflow design, execution replay, observability, user management, role-based access control, and read-only guest access. | openan-portal |
+| Observation Center | v1.0.0 | New | New agent observation center providing workflow and task execution query, call chain tracing, log and metric analysis, multi-agent collaboration topology, and execution process visualization for runtime analysis and anomaly localization. | observability-center |
+| Observability SDK | v1.0.0 | New | New agent observability SDK based on OpenTelemetry. Provides agent and workflow trace, metric, and log collection with context propagation, cross-service trace correlation, and OTLP data reporting for business application observability integration. | observability-sdk-java |
+
 
 - The main features of registry-center are shown in [Table 1](#table_registry_features). For detailed information on feature descriptions, please refer to [Registry-center User Guide](https://github.com/project-openan/registry-center/blob/main/docs/en/Registry%20Center%20User%20Guide.md).
   
