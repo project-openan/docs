@@ -144,11 +144,11 @@ The script automatically detects and installs missing dependencies (Python, Node
 git clone https://github.com/project-openan/openan-installation.git
 cd openan-installation/binary/one-click
 
-# One-click installation (all components by default; see Configuration Items above)
-bash install.sh
+# Install Registry Center and Orchestration Center v1.2.0
+bash install.sh --reg-version v1.2.0 --orc-version v1.2.0
 
-# Example: install only the registry center
-bash install.sh --reg
+# Example: install only the registry center after setting REGISTRY_ACCESS_TOKEN in config.env
+bash install.sh --reg --reg-version v1.2.0
 ```
 
 After installation, the script checks that all processes are alive and ports are listening, and outputs the PID and log path of each service; a success message in the output indicates that the deployment is complete. If the installation fails, troubleshoot common causes based on the output (such as port conflicts or dependency download failures) and run the installation command again; if necessary, run `bash uninstall.sh` to clean up the environment and retry. For more failure scenarios and troubleshooting methods, see the [Quick Installation Guide](https://github.com/project-openan/openan-installation/blob/main/docs/en/quick-installation-guide.en.md).
@@ -162,20 +162,21 @@ bash configure_llm.sh --reg --orc
 **Verification**:
 
 ```bash
-# Verify the unified entry API; a non-5xx status code is expected
-curl -sk -o /dev/null -w '%{http_code}\n' \
-  https://127.0.0.1/registry/rest/v1/registry-center/agent-cards
+# Set OPENAN_ENTRY_URL to the printed entry URL without a trailing slash
+curl -fsS -o /dev/null -w '%{http_code}\n' \
+  -H "Authorization: Bearer ${REGISTRY_API_TOKEN:?Set a valid Registry Bearer token}" \
+  "${OPENAN_ENTRY_URL:?Set the entry URL}/registry/rest/v1/registry-center/agent-cards"
 ```
 
 Open `https://<server IP>/` in a browser; the orchestration-center frontend page should be displayed.
 
-> **Note**: A non-5xx status code (e.g., `200`) from `curl` and the frontend page opening normally in the browser indicate a successful deployment. `127.0.0.1` in the command is an example address for local deployment; replace it with the actual server IP or domain for remote deployment. If a 5xx code is returned or the page is inaccessible, check the service logs at the log paths output during installation to locate the cause.
+> **Note**: HTTP `200` and the frontend page opening normally in the browser indicate a successful deployment. For a self-signed HTTPS entry, use `--cacert` with the trusted certificate. If the API check fails or the page is inaccessible, check the service logs at the log paths output during installation to locate the cause.
 
 **Uninstallation**:
 
 ```bash
 bash uninstall.sh           # Uninstall after interactive confirmation
-bash uninstall.sh --force   # Skip confirmation (for automation)
+bash uninstall.sh --force   # Skip the initial confirmation
 ```
 
 After uninstallation, the project directory and the Nginx configuration are removed, while runtimes such as Python and Node.js are retained for reinstallation.
@@ -204,7 +205,7 @@ Deployed via Helm Chart, targeting production clusters.
 git clone https://github.com/project-openan/openan-installation.git
 cd openan-installation/containerized/online-install
 
-# Run the interactive installation wizard (unattended deployment via --values is also supported)
+# Enter v1.2.0 for both backend image tags and select workflow-designer
 bash install.sh
 ```
 
@@ -215,11 +216,13 @@ The installation takes approximately 10–20 minutes (depending on the network a
 ```bash
 helm status openan -n openan   # STATUS: deployed is expected
 kubectl -n openan get pods     # All pods should be Running / Ready
-curl -s -o /dev/null -w '%{http_code}\n' \
-  http://<ingress-IP>/registry/rest/v1/registry-center/agent-cards   # Non-5xx expected
+# Set OPENAN_ENTRY_URL to the ingress URL without a trailing slash
+curl -fsS -o /dev/null -w '%{http_code}\n' \
+  -H "Authorization: Bearer ${REGISTRY_API_TOKEN:?Set a valid Registry Bearer token}" \
+  "${OPENAN_ENTRY_URL:?Set the entry URL}/registry/rest/v1/registry-center/agent-cards"
 ```
 
-> **Note**: `STATUS: deployed` from `helm status`, all pods `Running` and `Ready` from `kubectl get pods`, and a non-5xx status code from the entry API indicate a successful deployment; if any pod is not ready, run `kubectl -n openan describe pod <pod>` to check the events, locate the cause, and re-run the installation command after the issue is fixed.
+> **Note**: `STATUS: deployed` from `helm status`, all pods `Running` and `Ready` from `kubectl get pods`, and HTTP `200` from the entry API indicate a successful deployment; if any pod is not ready, run `kubectl -n openan describe pod <pod>` to check the events, locate the cause, and re-run the installation command after the issue is fixed.
 
 **Uninstallation**:
 
@@ -244,8 +247,8 @@ Complete the following steps in order:
 | Step | Content |
 | ---- | ---- |
 | 1. Dependency installation | Install Python (>= 3.12.11), PostgreSQL (>= 15.6), and NodeJS (>= 20.19, only required for building the orchestration-center frontend) |
-| 2. Registry-center service installation | Obtain the source code, create a virtual environment, install dependencies, configure the database connection, then install as a systemd service and start it |
-| 3. Orchestration-center service installation | Obtain the source code, create a virtual environment, install dependencies, configure the database connection, then install as a systemd service and start it |
+| 2. Registry-center service installation | Obtain the [v1.2.0 source code](https://github.com/project-openan/registry-center/tree/v1.2.0), create a virtual environment, install dependencies, configure the database connection, then install as a systemd service and start it |
+| 3. Orchestration-center service installation | Obtain the [v1.2.0 source code](https://github.com/project-openan/orchestration-center/tree/v1.2.0), create a virtual environment, install dependencies, configure the database connection, then install as a systemd service and start it |
 | 4. Orchestration-center frontend deployment | Build the frontend static resources and configure Nginx hosting and the backend reverse proxy |
 
 After installation, confirm the service status with the following commands; `active (running)` indicates a successful start:
