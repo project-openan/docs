@@ -29,7 +29,7 @@ OpenAN docs仓包含了快速入门（包含项目描述、软件安装指南、
 - [Python 工作流执行引擎开发指南](https://github.com/project-openan/workflow-engine-sdk-python/blob/main/docs/DEVELOPER_GUIDE_zh.md)
 - [Java 工作流执行引擎集成指南](https://github.com/project-openan/workflow-engine-sdk-java/blob/main/docs/zh/INTEGRATION_GUIDE.md)
 - [统一门户部署指南](https://github.com/project-openan/openan-portal/blob/main/scripts/README-DEPLOY.md)
-- [可观测中心用户指南](https://github.com/project-openan/observability-center/blob/main/docs/zh/用户指南.md)
+- [观测中心用户指南](https://github.com/project-openan/observability-center/blob/main/docs/zh/用户指南.md)
 - [Java 可观测 SDK 开发指南](https://github.com/project-openan/observability-sdk-java/blob/main/doc/zh/开发指南.md)
 - a2a-t-sdk-python用户指南、开发指南：https://github.com/project-openan/a2a-t-sdk-python/tree/main/docs
 - a2a-t-sdk-java用户指南、开发指南：https://github.com/project-openan/a2a-t-sdk-java/tree/main/docs
