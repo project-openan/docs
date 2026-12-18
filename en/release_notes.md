@@ -717,7 +717,7 @@ This version's modules include registry-center, orchestration-center, A2A-T SDK 
   </tbody>
 </table>
 
-**Table 7** Observation Center Feature List<a id="table_observation_center_features" href="#"></a>
+**Table 7** Observation Center v1.0.0 Feature List<a id="table_observation_center_features" href="#"></a>
 <table border="0">
   <thead>
     <tr>
@@ -1813,7 +1813,7 @@ workflow-engine-sdk-python is currently released as v1.0.0 and is delivered in t
 
 The [observability-center repository](https://github.com/project-openan/observability-center) contains the frontend plugin and query service. The plugin ID is `observation-center`. See [releases](https://github.com/project-openan/observability-center/releases) for product versions and artifacts.
 
-**Table 1** Observation Center Deliverable List
+**Table 1** Observation Center v1.0.0 Deliverable List
 
 | Deliverable | Name | Description |
 | ---- | ---- | ---- |
@@ -1826,7 +1826,7 @@ The [observability-center repository](https://github.com/project-openan/observab
 
 ### Operating System Compatibility
 
-**Table 2** Observation Center Supported Scenarios
+**Table 2** Observation Center v1.0.0 Supported Scenarios
 
 | OS | Version | Architecture | Notes |
 |---------|------|------|----------|
@@ -1836,7 +1836,7 @@ The [observability-center repository](https://github.com/project-openan/observab
 
 ### Runtime Environment Compatibility
 
-**Table 3** Observation Center Runtime Environment Requirements
+**Table 3** Observation Center v1.0.0 Runtime Environment Requirements
 
 | Software | Version Requirement | Usage |
 |-----|---------|------|
