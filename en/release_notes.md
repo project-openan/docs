@@ -349,7 +349,7 @@ This version includes the modules registry-center, orchestration-center, A2A-T S
     </tr>
     <tr>
       <td>Adapter Factory</td>
-      <td>Provides LLMAdapterFactory factory class, supporting direct adapter registration and composite registration (transport + payload_builder + response_parser). Currently pre-registers deepseek (OpenAI-compatible protocol) adapter.</td>
+      <td>Provides LLMAdapterFactory factory class, supporting direct adapter registration and composite registration (transport + payload_builder + response_parser). Currently pre-registers openai adapter.</td>
     </tr>
     <tr>
       <td>Session Management</td>
@@ -380,6 +380,36 @@ This version includes the modules registry-center, orchestration-center, A2A-T S
     <tr>
       <td>Configuration Layering</td>
       <td>Supports layered configuration between package-level defaults and user-defined custom configurations. Users only need to override configuration items they want to modify, with the rest using default values.</td>
+    </tr>
+    <tr>
+      <td rowspan="4">Observability</td>
+      <td>Multi-agent Collaborative Observability</td>
+      <td>Supports observability for multi-agent collaboration scenarios, covering three signal types: traces, metrics, and logs.</td>
+    </tr>
+    <tr>
+      <td>OpenTelemetry Compatibility</td>
+      <td>Compatible with the OpenTelemetry standard and supports OTLP export, allowing integration with existing observability systems.</td>
+    </tr>
+    <tr>
+      <td>A2A-T Observability Attribute Extension</td>
+      <td>Extends the definition of A2A-T observability attributes (gen_ai.agent.a2at.*), covering semantic attributes such as task, negotiation, notification, and authorization.</td>
+    </tr>
+    <tr>
+      <td>W3C Trace Context Propagation</td>
+      <td>Supports W3C (World Wide Web Consortium) trace context propagation, transmitting trace context between Agents through traceparent.</td>
+    </tr>
+    <tr>
+      <td rowspan="3">Sample Integration</td>
+      <td>Fault Handling Scenario Sample</td>
+      <td>Provides sample code integrating a client Agent with the A2A-T SDK for the fault handling scenario, demonstrating the complete client-server interaction.</td>
+    </tr>
+    <tr>
+      <td>Wireless Energy Saving Scenario Sample</td>
+      <td>Provides sample code integrating a client Agent with the A2A-T SDK for the wireless energy saving scenario, demonstrating task prompt generation and negotiation interaction.</td>
+    </tr>
+    <tr>
+      <td>Observability Reference Sample</td>
+      <td>Provides an observability reference sample, demonstrating how the A2A-T SDK integrates traces, metrics, and logs.</td>
     </tr>
   </tbody>
 </table>
@@ -516,6 +546,23 @@ This version includes the modules registry-center, orchestration-center, A2A-T S
     <tr>
       <td>BOM Version Management</td>
       <td>Provides <code>a2a-t-bom</code> Bill of Materials module. Integrators can uniformly manage versions of all a2a-t modules by importing the BOM, avoiding version conflicts.</td>
+    </tr>
+    <tr>
+      <td rowspan="4">Observability</td>
+      <td>Multi-agent Collaborative Observability</td>
+      <td>Supports observability for multi-agent collaboration scenarios, covering three signal types: traces, metrics, and logs.</td>
+    </tr>
+    <tr>
+      <td>OpenTelemetry Compatibility</td>
+      <td>Compatible with the OpenTelemetry standard and supports OTLP export, allowing integration with existing observability systems.</td>
+    </tr>
+    <tr>
+      <td>A2A-T Observability Attribute Extension</td>
+      <td>Extends the definition of A2A-T observability attributes (gen_ai.agent.a2at.*), covering semantic attributes such as task, negotiation, notification, and authorization.</td>
+    </tr>
+    <tr>
+      <td>W3C Trace Context Propagation</td>
+      <td>Supports W3C trace context propagation, transmitting trace context between Agents through traceparent.</td>
     </tr>
     <tr>
       <td rowspan="2">Sample Integration</td>
@@ -783,7 +830,7 @@ This version of orchestration-center only provides source code, without binary i
 
 The initial release of a2a-t-sdk-python only provides source code, without binary installation packages. Source code can be obtained from the [OpenAN community a2a-t-sdk-python repository](https://github.com/project-openan/a2a-t-sdk-python).
 
-**Table 1** a2a-t-sdk-python v1.0.0 Deliverable List
+**Table 1** a2a-t-sdk-python v1.2.3 Deliverable List
 
 <table border="0">
   <thead>
@@ -807,11 +854,10 @@ The initial release of a2a-t-sdk-python only provides source code, without binar
 >
 > - The initial release only delivers source code; deliverables do not include build engineering or binary installation packages.
 > - Users need to complete build and installation themselves via `uv sync --dev` or `pip install -e .`.
-> - This version is in the Alpha stage (v1.0.0); interfaces and resource organization may be adjusted with subsequent version evolution.
 
 ### Operating System Version Compatibility
 
-**Table 2** a2a-t-sdk-python v1.0.0 Supported Scenarios
+**Table 2** a2a-t-sdk-python v1.2.3 Supported Scenarios
 
 | Operating System | Version | Architecture | Applicability |
 |---------|------|------|----------|
@@ -828,7 +874,7 @@ The initial release of a2a-t-sdk-python only provides source code, without binar
 
 ### Runtime Environment Version Compatibility
 
-**Table 3** a2a-t-sdk-python v1.0.0 Runtime Environment Requirements
+**Table 3** a2a-t-sdk-python v1.2.3 Runtime Environment Requirements
 
 | Software | Version Requirement | Purpose |
 |-----|---------|------|
@@ -840,12 +886,12 @@ The initial release of a2a-t-sdk-python only provides source code, without binar
 >
 > - It is recommended to use uv for package management, installing dependencies via `uv sync --dev`; `pip install -e .` can also be used for installation.
 > - LLM service is a required dependency. All LLM-related features of the SDK (scenario identification, slot extraction, semantic validation, negotiation interaction) depend on external LLM services.
-> - The deepseek adapter (compatible with OpenAI protocol) is pre-registered by default. Other model services compatible with OpenAI protocol (such as OpenAI, Tongyi Qianwen, etc.) can be connected through `A2AT_LLM_BASE_URL` and `A2AT_LLM_API_KEY` configuration.
+> - The openai adapter is pre-registered by default. Other model services (such as DeepSeek, Gemini, Qwen, etc.) can be connected through `A2AT_LLM_BASE_URL` and `A2AT_LLM_API_KEY` configuration.
 > - The configuration file template is available at `package_data/env.example`. Copy it to a `.env` file and modify as needed when using.
 
 ### Core Dependency Version Compatibility
 
-**Table 4** a2a-t-sdk-python v1.0.0 Core Python Dependencies
+**Table 4** a2a-t-sdk-python v1.2.3 Core Python Dependencies
 
 | Dependency | Version | Purpose |
 |-----|------|------|
@@ -863,7 +909,7 @@ The initial release of a2a-t-sdk-python only provides source code, without binar
 
 ### Configuration Item Compatibility
 
-**Table 5** a2a-t-sdk-python v1.0.0 Configuration Item Description
+**Table 5** a2a-t-sdk-python v1.2.3 Configuration Item Description
 
 | Configuration Category | Configuration Item | Default Value | Description |
 |---------|-------|-------|------|
@@ -895,7 +941,7 @@ The initial release of a2a-t-sdk-python only provides source code, without binar
 
 ### Protocol Standard Compatibility
 
-**Table 6** Protocol Standards Followed by a2a-t-sdk-python v1.0.0
+**Table 6** Protocol Standards Followed by a2a-t-sdk-python v1.2.3
 
 | Standard | Version | Description |
 |-----|------|------|
@@ -914,7 +960,7 @@ The initial release of a2a-t-sdk-python only provides source code, without binar
 
 The initial release of a2a-t-sdk-java only provides source code, without binary installation packages. Source code can be obtained from the [OpenAN community a2a-t-sdk-java repository](https://github.com/project-openan/a2a-t-sdk-java).
 
-**Table 1** a2a-t-sdk-java v1.0.0 Deliverable List
+**Table 1** a2a-t-sdk-java v1.2.3 Deliverable List
 
 <table border="0">
   <thead>
@@ -952,11 +998,10 @@ The initial release of a2a-t-sdk-java only provides source code, without binary 
 >
 > - The initial release only delivers source code. Integrators need to build artifacts through Maven.
 > - Users can import the SDK through Maven dependencies, or build it themselves via `mvn -DskipTests package`.
-> - This version is in the Alpha stage (v1.0.0); interfaces and module organization may be adjusted with subsequent version evolution.
 
 ### Operating System Version Compatibility
 
-**Table 2** a2a-t-sdk-java v1.0.0 Supported Scenarios
+**Table 2** a2a-t-sdk-java v1.2.3 Supported Scenarios
 
 | Operating System | Version | Architecture | Applicability |
 |---------|------|------|----------|
@@ -973,7 +1018,7 @@ The initial release of a2a-t-sdk-java only provides source code, without binary 
 
 ### Runtime Environment Version Compatibility
 
-**Table 3** a2a-t-sdk-java v1.0.0 Runtime Environment Requirements
+**Table 3** a2a-t-sdk-java v1.2.3 Runtime Environment Requirements
 
 | Software | Version Requirement | Purpose |
 |-----|---------|------|
@@ -986,12 +1031,12 @@ The initial release of a2a-t-sdk-java only provides source code, without binary 
 > - JDK 17 is the minimum version requirement. LTS versions (JDK 17 or JDK 21) are recommended.
 > - The build command is `mvn -DskipTests package`; run tests using `mvn test`.
 > - LLM service is a required dependency. All LLM-related features of the SDK (scenario identification, slot extraction, semantic validation, negotiation interaction) depend on external LLM services.
-> - The openai_compatible adapter is pre-registered by default. Model services compatible with OpenAI protocol (such as OpenAI, Azure OpenAI, DeepSeek, Tongyi Qianwen, etc.) can be connected through `A2AT_LLM_BASE_URL` and `A2AT_LLM_API_KEY` configuration.
+> - The openai adapter is pre-registered by default. Other model services (such as DeepSeek, Gemini, Qwen, etc.) can be connected through `A2AT_LLM_BASE_URL` and `A2AT_LLM_API_KEY` configuration.
 > - The configuration file template is available at `package_data/env.example`. Copy it to a `.env` file and modify as needed when using. The SDK does not automatically discover .env files; the path must be explicitly provided by the caller.
 
 ### Core Dependency Version Compatibility
 
-**Table 4** a2a-t-sdk-java v1.0.0 Core Dependencies
+**Table 4** a2a-t-sdk-java v1.2.3 Core Dependencies
 
 | Dependency | Version | Purpose |
 |-----|------|------|
@@ -1012,7 +1057,7 @@ The initial release of a2a-t-sdk-java only provides source code, without binary 
 
 ### Module Version Compatibility
 
-**Table 5** a2a-t-sdk-java v1.0.0 Module List
+**Table 5** a2a-t-sdk-java v1.2.3 Module List
 
 | Module | ArtifactId | Purpose | Dependent Modules |
 |------|-----------|------|----------|
@@ -1036,7 +1081,7 @@ The initial release of a2a-t-sdk-java only provides source code, without binary 
 >           <dependency>
 >               <groupId>net.openan.a2a-t.sdk</groupId>
 >               <artifactId>a2a-t-bom</artifactId>
->               <version>1.0.0</version>
+>               <version>1.2.3</version>
 >               <type>pom</type>
 >               <scope>import</scope>
 >           </dependency>
@@ -1047,7 +1092,7 @@ The initial release of a2a-t-sdk-java only provides source code, without binary 
 
 ### Configuration Item Compatibility
 
-**Table 6** a2a-t-sdk-java v1.0.0 Configuration Item Description
+**Table 6** a2a-t-sdk-java v1.2.3 Configuration Item Description
 
 | Configuration Category | Configuration Item | Default Value | Description |
 |---------|-------|-------|------|
@@ -1084,7 +1129,7 @@ The initial release of a2a-t-sdk-java only provides source code, without binary 
 
 ### Protocol Standard Compatibility
 
-**Table 7** Protocol Standards Followed by a2a-t-sdk-java v1.0.0
+**Table 7** Protocol Standards Followed by a2a-t-sdk-java v1.2.3
 
 | Standard | Version | Description |
 |-----|------|------|
