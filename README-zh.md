@@ -26,6 +26,11 @@ OpenAN docs仓包含了快速入门（包含项目描述、软件安装指南、
 - 快速入门、安全技术白皮书、发行说明：https://github.com/project-openan/docs
 - 注册中心用户指南、开发指南、API参考、GCP容器化部署指南、安全能力指南：https://github.com/project-openan/registry-center/tree/main/docs
 - 编排中心用户指南、开发指南、API参考、GCP容器化部署指南：https://github.com/project-openan/orchestration-center/tree/main/docs
+- [Python 工作流执行引擎开发指南](https://github.com/project-openan/workflow-engine-sdk-python/blob/main/docs/DEVELOPER_GUIDE_zh.md)
+- [Java 工作流执行引擎集成指南](https://github.com/project-openan/workflow-engine-sdk-java/blob/main/docs/zh/INTEGRATION_GUIDE.md)
+- [统一门户部署指南](https://github.com/project-openan/openan-portal/blob/main/scripts/README-DEPLOY.md)
+- [可观测中心用户指南](https://github.com/project-openan/observability-center/blob/main/docs/zh/用户指南.md)
+- [Java 可观测 SDK 开发指南](https://github.com/project-openan/observability-sdk-java/blob/main/doc/zh/开发指南.md)
 - a2a-t-sdk-python用户指南、开发指南：https://github.com/project-openan/a2a-t-sdk-python/tree/main/docs
 - a2a-t-sdk-java用户指南、开发指南：https://github.com/project-openan/a2a-t-sdk-java/tree/main/docs
 - 知识服务用户指南、开发指南、API参考：https://github.com/project-openan/knowledge-service/tree/main/docs
