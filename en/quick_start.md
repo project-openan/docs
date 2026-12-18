@@ -335,11 +335,18 @@ knowledge-service is deployed independently with Docker Compose. The deployment 
 
 | Item | Requirement |
 | ---- | ---- |
-| Repository | Checkout containing `backend/`, `frontend/`, and `deploy/docker-compose.yml` |
+| Repository | Checkout [knowledge-service](https://github.com/project-openan/knowledge-service) code containing `backend/`, `frontend/`, and `deploy/docker-compose.yml` |
 | Container runtime | Docker Engine and Docker Compose v2 supporting `up --wait` |
 | Host ports | `8080` (web) and `8091` (backend) available |
 | Kernel setting | `vm.max_map_count` at least `262144` on Linux for OpenSearch |
-| Network | Access to image registries, PyPI, and npm for the first build, or mirror settings in `deploy/.env` |
+| Network | The first build requires access to image registries, PyPI, and npm; PyPI and npm mirrors can be configured in `deploy/.env` via `PIP_INDEX_URL`, `PIP_TRUSTED_HOST`, and `NPM_REGISTRY`, while Docker image registry mirrors must be configured on the Docker daemon side |
+
+### Get the Code
+
+```bash
+git clone https://github.com/project-openan/knowledge-service.git
+cd knowledge-service
+```
 
 ### Installation Steps
 
@@ -350,7 +357,9 @@ knowledge-service is deployed independently with Docker Compose. The deployment 
    docker compose version
    ```
 
-2. Prepare the environment file and fill in `POSTGRES_PASSWORD`, `RKB_DB_PASSWORD`, and `RKB_SECRET_KEY`.
+   Expected: `docker version` shows both Client and Server version information, and `docker compose version` shows `Docker Compose version v2.x`. If a command is not found or the Docker daemon cannot be reached, install and start Docker and Docker Compose v2 as described in the requirements above.
+
+2. Prepare the environment file. The template is `deploy/.env.example` in the repository; copy it to `deploy/.env` and fill in `POSTGRES_PASSWORD`, `RKB_DB_PASSWORD`, and `RKB_SECRET_KEY`.
 
    ```bash
    (
@@ -386,6 +395,8 @@ knowledge-service is deployed independently with Docker Compose. The deployment 
    curl -fsS --retry 5 --retry-connrefused http://localhost:8091/api/knowledge-service/v1/health
    curl -fsS --retry 5 --retry-connrefused http://localhost:8080/api/knowledge-service/v1/health
    ```
+
+   Expected: `config --quiet` prints nothing, `ps` shows all four services (`postgresql`, `opensearch`, `backend`, `web`) running, the first `curl` produces no output on success, and both health checks return `ok`. If OpenSearch fails to start, check that `vm.max_map_count` on the host is at least `262144`; for other issues, run `docker compose --env-file deploy/.env -f deploy/docker-compose.yml logs -f backend` to view logs. For more troubleshooting, see the [Knowledge Service User Guide](https://github.com/project-openan/knowledge-service/blob/main/docs/en/User_Guide.md).
 
 4. Read the initial administrator password on a new database. If `RKB_ADMIN_PASSWORD` is empty, the service generates a random password into a file.
 
@@ -579,12 +590,12 @@ For detailed instructions, see:
 
 knowledge-service provides document and graph knowledge bases, retrieval workflow orchestration, and question answering over the knowledge bases. The web application, Knowledge Studio, exposes five workspaces: Document Knowledge Base, Graph Knowledge Base, Knowledge Retrieval, Chat Test, and Model Management.
 
-After the deployment described in section 2.7 is running, open `http://localhost:8080/#/knowledge`, or the web address of the target server, and sign in with `admin` and the initial password.
+After completing the deployment in [section 2.7](#27-knowledge-service-installation), open `http://localhost:8080/#/knowledge` (or the web address of the target server), and sign in with `admin` and the initial password (see step 4 of [section 2.7](#27-knowledge-service-installation) for how to obtain or set the initial password; change it as prompted after the first sign-in).
 
 ### 3.3.1 Register a Model
 
 1. Open `/#/models` and add an Embedding endpoint with the base URL, provider model identifier, vector dimension, and credentials.
-2. Test the connection. Add and test an LLM model to generate answers, and a Reranker model when a retrieval workflow contains a reranking node.
+2. Test the connection. Add and test an LLM model to generate answers, and a Reranker model when a retrieval workflow contains a reranking node. For details, see the [Knowledge Service User Guide](https://github.com/project-openan/knowledge-service/blob/main/docs/en/User_Guide.md).
 
 The model endpoints are provided by the deployment and must be reachable from the backend container.
 
@@ -597,13 +608,16 @@ The model endpoints are provided by the deployment and must be reachable from th
 ### 3.3.3 Compose and Publish a Retrieval Workflow
 
 1. Open `/#/flow` and create a workflow; bind retrieval nodes to the knowledge base.
-2. Validate the workflow and publish it from the list. Saving a published workflow updates the draft only; republish to make the new configuration effective.
+2. Configure the Embedding or generation model for the selected nodes.
+3. Validate the workflow and publish it from the list. Saving a published workflow updates the draft only; republish to make the new configuration effective.
+
+For details, see the [Knowledge Service User Guide](https://github.com/project-openan/knowledge-service/blob/main/docs/en/User_Guide.md).
 
 ### 3.3.4 Verify with Chat and the Retrieval API
 
 Open `/#/chat`, select the published workflow, ask a question, and inspect the streamed answer, retrieval evidence, and citations.
 
-The retrieval API can be verified without the page. All paths are relative to `/api/knowledge-service/v1`.
+The retrieval API can be verified without the page. All paths are relative to `/api/knowledge-service/v1`. New deployments must first change the password on the page, then sign in with the new password to obtain a session.
 
 ```bash
 studio=http://localhost:8080
@@ -629,6 +643,8 @@ JSON
 ```
 
 `type: 0` is vector retrieval; use `type: 1` for keyword retrieval. The `doc_` prefix is required by document retrieval; the `id` returned by the knowledge base list does not include it.
+
+Expected: a successful login returns `200` and sets the session cookie; the `knowledge-bases` API returns JSON containing the knowledge base `id`; the retrieval API returns `200` with `baseName` and matching `docs` chunks per knowledge base, where a non-empty `docs` array indicates retrieval is working. `model` must be the name of a registered Embedding model. A `400` means the request body is invalid; `404` means the knowledge base or model does not exist; `403 password_change_required` means the password must first be changed on the page; and `403 csrf_rejected` means the host and port of `Origin` or `Referer` do not match the request URL. For parameter details, see the [Knowledge Service API Reference](https://github.com/project-openan/knowledge-service/blob/main/docs/en/API_Reference.md).
 
 ## 3.4 Workflow Engine SDK
 
