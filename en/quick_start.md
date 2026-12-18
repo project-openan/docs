@@ -58,7 +58,7 @@ OpenAN contains 6 modules, forming a complete intelligent agent collaboration fr
 The overall software installation process is as follows:
 
 
-![[photo]](figures/installflow.png)
+![photo](figures/installflow.png)
 
 ## 2.1 System Requirements
 
@@ -444,21 +444,35 @@ This script will:
 ### 3.1.4 Core Flow Verification
 After completing the above steps, you can experience OpenAN's core capabilities by following this flow:
 
-![photo](figures/workflow.png)
+```mermaid
+flowchart TD
+    A[Access the orchestration-center interface<br/>Open http://localhost:3003 in the browser] --> B[Log in<br/>File mode uses the admin account<br/>with the access password configured at deployment]
+    B --> C[Configure service address<br/>Gear icon to set backend IP and port]
+    C --> D[View the Agent library<br/>Browse or search registered Agents on the left]
+    D --> E[Create a workflow<br/>PDF import, manual orchestration, natural language generation, or template import]
+    E --> F[Execute the workflow<br/>Enter intent, search and select the PSOP, then execute]
+    F --> G[Watch execution progress<br/>Right pane shows execution in real time]
+```
 
 1.Access the orchestration-center interface.
 
 Open a browser and access `http://localhost:3003`
 
-2.  Configure service address.
+This is the development access address for a source-code deployment: the frontend is started with `npm run dev` and uses HTTP by default, so access should be limited to local or intranet debugging. Production environments must use HTTPS; see "Production Mode (HTTPS + Login)" in the [Orchestration Center User Guide](https://github.com/project-openan/orchestration-center/blob/main/docs/en/Orchestration%20Center%20User%20Guide.md#23-security-configuration).
+
+2. Log in.
+
+The orchestration-center requires login, including for local HTTP access. In the default file storage mode, log in with the administrator account `admin` and the access password set at deployment (run `python generate_access_password.py` to generate the password hash and write it to the `access_password` configuration item in `etc/conf/server.conf`; there is no built-in default password). For details, see the [Orchestration Center User Guide](https://github.com/project-openan/orchestration-center/blob/main/docs/en/Orchestration%20Center%20User%20Guide.md#23-security-configuration).
+
+3.  Configure service address.
 
 Click the gear icon in the upper right corner of the interface, modify the backend IP and port to the actual address of the orchestration-center backend, and save.
 
-3.View Agent library.
+4.View Agent library.
 
 The left side displays all Agents retrieved from the registry-center, which can be searched by name or function.
 
-4.Create a workflow.
+5.Create a workflow.
    
 Click the `+` button and select the creation method: ([For detailed creation flow, see the Orchestration Center User Guide](https://github.com/project-openan/orchestration-center/blob/main/docs/en/Orchestration%20Center%20User%20Guide.md#3-usage))
 
@@ -467,8 +481,9 @@ Click the `+` button and select the creation method: ([For detailed creation flo
 | PDF Import | Upload a PDF file, the system automatically parses and generates a PSOP |
 | Manual Orchestration | Drag Agent cards to the canvas, define execution order through connections |
 | Natural Language Generation | Enter business intent description, the backend automatically orchestrates and generates a PSOP |
+| Template Import | Select a built-in template from the template market and import it with one click to generate a PSOP |
 
-5.Execute workflow
+6.Execute workflow
 - Enter user intent, click the "Search Workflow" button
 - Select the matching PSOP
 - Click the `▶` button to execute, the right area displays the execution process in real time
@@ -561,4 +576,32 @@ JSON
 ```
 
 `type: 0` is vector retrieval; use `type: 1` for keyword retrieval. The `doc_` prefix is required by document retrieval; the `id` returned by the knowledge base list does not include it.
+
+## 3.4 Workflow Engine SDK
+
+### 3.4.1 workflow-engine-sdk-python
+
+workflow-engine-sdk-python (package name workflow-exec-engine) is an embedded workflow execution engine for host Agents, responsible for workflow DAG (directed acyclic graph) scheduling, A2A message encapsulation, task and session correlation, remote task waiting, and execution lifecycle; business input interpretation, A2A-T content generation and validation, and routing and negotiation decisions are injected by the host through callbacks. Key features include:
+
+- **PSOP Execution**: Provides the `execute_psop` high-level execution entry and the `WorkflowExecutor` low-level DAG executor, supporting execution topologies such as linear, parallel, conditional jump, and self-loop.
+- **Host Callback Contract**: The host implements `ControlPoint` callbacks (on_task, on_route, on_negotiation, on_self_task) to inject business decisions; the engine never calls an LLM.
+- **A2A-T Transport and Authentication**: `A2ATransport` encapsulates A2A/A2A-T transport, supporting TLS and mutual authentication; Agents declaring securitySchemes get automatic login and token management.
+- **Protocol Extensions**: `ExtensionSender` supports Authorization-T and Notification-T extension interactions.
+- **Orchestration-center Integration**: `search_psop`/`load_psop` search and load workflows by intent; `OrchestrationAccountAuth` handles account authentication and token renewal.
+- **Execution Observation Reporting**: `CenterExecutionReporting` reports execution events to the orchestration-center sequentially as CloudEvents; the local durable queue supports offline replay, and sensitive keys are automatically masked.
+- **Registry Integration**: `RegistryClient` retrieves AgentCards and PSOP resources.
+
+Installation:
+
+```bash
+python -m pip install workflow-exec-engine==1.0.0
+```
+
+Installation is successful when the command exits with code 0 and prints a summary line beginning with `Successfully installed` (containing `workflow-exec-engine-1.0.0`). If the package is already installed, pip prints `Requirement already satisfied: workflow-exec-engine==1.0.0` instead. Run `python -m pip show workflow-exec-engine` to confirm the installed version.
+
+Through these capabilities, host Agents can drive multi-Agent collaboration workflows without building their own workflow execution framework, and interoperate with the orchestration-center and registry-center.
+
+For detailed instructions, see:
+
+- [workflow-engine-sdk-python repository](https://github.com/project-openan/workflow-engine-sdk-python)
 

@@ -382,8 +382,10 @@ Application security covers mechanisms such as transmission security, authentica
 | Authentication Method | Applicable Scenario | Description |
 |---------|---------|------|
 | **Certificate Authentication** | TLS mutual authentication | Inter-service authentication for high-security scenarios |
-| **Token Authentication** | API interface | Extensible interface authentication mechanism |
+| **Username/Password Authentication** | orchestration-center | Passwords stored as bcrypt hashes with server-side complexity validation; database mode supports user registration and management, file mode uses a single administrator password (bcrypt hash) |
+| **Token Authentication** | API interface | The orchestration-center internal API uses login session cookies (HttpOnly) or an explicit Bearer; external APIs obtain a Bearer access token via /api/v1/auth/token |
 | **Database Authentication** | PostgreSQL | Username/password authentication, scram-sha-256 encryption |
+| **Database Authentication** | MySQL | Username/password authentication, password injected via the MYSQL_PASSWORD environment variable or a protected .env file |
 
 
 #### Authorization Mechanism
@@ -460,6 +462,7 @@ registry-center provides AgentCard signing and verification mechanisms:
 | **Database Password** | Encrypted storage, configuration file privilege control |
 | **API Token** | Encrypted storage, periodic rotation |
 | **Certificate Private Key** | Privilege control, secure storage |
+| **Agent Credentials** | enc: encrypted storage (decrypted via A2AT_CRED_KEY), external protected credential file in production deployments (ORCH_AGENT_CREDENTIALS_FILE), never included in logs or structured outputs |
 
 #### Transmission Security
 
@@ -494,6 +497,16 @@ export DB_PASSWORD=$(cat secure_file)
 | **Connection Encryption** | SSL enabled | Connection layer encryption |
 | **Access Control** | pg_hba.conf | IP whitelist control |
 | **Password Policy** | Strong password | Regular password changes |
+| **Backup Encryption** | Encrypted backup | Backup files encrypted storage |
+
+#### MySQL Security Configuration
+
+| Configuration Item | Security Requirement | Description |
+|--------|---------|------|
+| **Authentication Method** | caching_sha2_password | MySQL 8.0 default strong password authentication mechanism; clients must be compatible with MySQL 8.0 (supporting the caching_sha2_password authentication plugin) |
+| **Connection Encryption** | SSL enabled | Connection layer encryption |
+| **Access Control** | Least-privilege account | Grant only the permissions required by the business database |
+| **Password Policy** | Strong password | Password injected via the MYSQL_PASSWORD environment variable or a protected .env file, never stored in plaintext configuration |
 | **Backup Encryption** | Encrypted backup | Backup files encrypted storage |
 
 ---
@@ -667,6 +680,7 @@ OpenAN security design references the following security standards:
 | Apache Kafka Security | Network isolation, authentication encryption reference | https://kafka.apache.org/documentation/#security |
 | NIST SP 800-53 | Security control measures standard | https://csrc.nist.gov/publications/detail/sp/800-53/rev-5/final |
 | PostgreSQL Security | Database security configuration reference | https://www.postgresql.org/docs/current/client-authentication.html |
+| MySQL Security | Database security configuration reference | https://dev.mysql.com/doc/refman/8.0/en/security.html |
 
 ### Security Configuration Checklist
 
@@ -677,6 +691,7 @@ OpenAN security design references the following security standards:
 | Firewall Configuration | Security domain isolation policy configured | [ ] |
 | TLS Certificate | Service certificate deployed and valid | [ ] |
 | Database Authentication | scram-sha-256 authentication enabled | [ ] |
+| Database Authentication (MySQL) | Least-privilege account configured, password injected via environment variables | [ ] |
 | System Hardening | Operating system hardening policy executed | [ ] |
 | Account Management | Management account created, strong password | [ ] |
 | Log Audit | Log policy configured | [ ] |
