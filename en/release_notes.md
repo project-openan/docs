@@ -78,11 +78,11 @@ This version's modules include registry-center, orchestration-center, A2A-T SDK 
     </tr>
     <tr>
       <td>AgentCard Modification</td>
-      <td>Supports modifying and updating registered AgentCard information. Only the Agent owner is allowed to perform modification operations.</td>
+      <td>Update an AgentCard. The registry checks ownership when owner isolation is enabled.</td>
     </tr>
     <tr>
       <td>AgentCard Deletion</td>
-      <td>Supports removing registered AgentCards from the registry-center. Only the Agent owner is allowed to perform deletion operations.</td>
+      <td>Delete an AgentCard. The registry checks ownership when owner isolation is enabled.</td>
     </tr>
     <tr>
       <td>Semantic Search</td>
@@ -99,11 +99,11 @@ This version's modules include registry-center, orchestration-center, A2A-T SDK 
     </tr>
     <tr>
       <td>AgentCard Content Security</td>
-      <td>Automatically identifies and intercepts AgentCards containing malicious intents during the registration phase; defaults to verifying AgentCard integrity to prevent information tampering.</td>
+      <td>Registration checks required fields and validates signatures according to configuration.</td>
     </tr>
     <tr>
       <td>AgentCard Signing</td>
-      <td>The registry-center digitally signs registered AgentCards, enabling receivers to verify the authenticity and integrity of AgentCard sources.</td>
+      <td>With registry signing enabled and valid keys and certificates in place, recipients can verify the origin and integrity of signed cards.</td>
     </tr>
     <tr>
       <td rowspan="2">CLI Management</td>
@@ -136,6 +136,11 @@ This version's modules include registry-center, orchestration-center, A2A-T SDK 
       <td>Provides the registry-center Web frontend (registry-center-web), which can run standalone (development port 3004) or be embedded into the OpenAN Unified Portal as a plugin.</td>
     </tr>
     <tr>
+      <td>Health and notifications</td>
+      <td>Heartbeats and subscriptions</td>
+      <td>Agents report heartbeats. The registry evaluates health against thresholds and exposes status history. Subscribers receive change events via webhooks. Both heartbeat.enabled and broadcast.enabled default to false. Configure broadcast.callback.allowlist for delivery.</td>
+    </tr>
+    <tr>
       <td rowspan="5">Data Storage</td>
       <td>File Storage</td>
       <td>Defaults to using the local file system to store AgentCard data. Data is saved in {installation directory}/data/agentcard.json.</td>
@@ -163,7 +168,7 @@ This version's modules include registry-center, orchestration-center, A2A-T SDK 
     </tr>
     <tr>
       <td>Access Control</td>
-      <td>Provides authentication callback functions for custom implementation. AgentCard operations are isolated by Agent owner; only the Agent owner is allowed to modify and delete their own AgentCards.</td>
+      <td>Authentication and authorization support configurable owner isolation (owner.isolation.enabled) and identity validation (owner.validation.mode).</td>
     </tr>
     <tr>
       <td>Storage Security</td>
@@ -206,7 +211,7 @@ This version's modules include registry-center, orchestration-center, A2A-T SDK 
     <tr>
       <td rowspan="5">Workflow Orchestration</td>
       <td>Visual Orchestration</td>
-      <td>Provides a graphical workflow designer, supporting Agent collaboration process design through drag-and-drop and connection, without requiring code writing.</td>
+      <td>Design PSOPs on a visual canvas and export workflows as BPMN 2.0 XML. For role-based workflows, preview candidate agents and confirm instance assignments before execution.</td>
     </tr>
     <tr>
       <td>Multi-mode Generation</td>
@@ -235,7 +240,7 @@ This version's modules include registry-center, orchestration-center, A2A-T SDK 
     </tr>
     <tr>
       <td>Execution Record Management</td>
-      <td>Automatically records the complete process of each workflow execution, supporting execution result queries and historical traceback by execution ID.</td>
+      <td>Hosts report execution events over REST. The center associates received events with the PSOP revision. Replay node states, business result summaries and failures by execution ID. Available detail depends on capture policy and event delivery.</td>
     </tr>
     <tr>
       <td>Sandbox Verification</td>
@@ -263,7 +268,7 @@ This version's modules include registry-center, orchestration-center, A2A-T SDK 
     </tr>
     <tr>
       <td>PostgreSQL Storage</td>
-      <td>Supports switching to PostgreSQL database for workflow data persistence, enabled through the configuration item persistence.mode=postgresql, with automatic table creation on startup.</td>
+      <td>Supports switching to PostgreSQL database for workflow data persistence, enabled through the configuration item persistence_mode=postgresql, with automatic table creation on startup.</td>
     </tr>
     <tr>
       <td>MySQL Storage</td>
@@ -707,7 +712,7 @@ This version's modules include registry-center, orchestration-center, A2A-T SDK 
     <tr>
       <td>Registry Integration</td>
       <td>AgentCard Retrieval</td>
-      <td>RegistryClient retrieves AgentCards and PSOP resources, using its own token and TLS identity.</td>
+      <td>RegistryClient reads AgentCards from Registry Center. Use load_psop and search_psop with Orchestration Center to load and search PSOPs.</td>
     </tr>
   </tbody>
 </table>
@@ -747,7 +752,7 @@ This version's modules include registry-center, orchestration-center, A2A-T SDK 
     <tr>
       <td rowspan="2">Data sources</td>
       <td>Query-service live data</td>
-      <td>Backend query service reads OTLP (OpenTelemetry Protocol) Trace, OTLP Log, and Prometheus range Metric data from Prometheus, Jaeger, and OpenSearch.</td>
+      <td>The query service reads run reports and retrieves metrics from Prometheus, traces from Jaeger and logs from OpenSearch.</td>
     </tr>
     <tr>
       <td>Built-in mock data</td>
@@ -775,6 +780,7 @@ This version's modules include registry-center, orchestration-center, A2A-T SDK 
     </tr>
   </thead>
   <tbody>
+    <tr>
       <td rowspan="2">Workflow Execution</td>
       <td>PSOP Execution Engine</td>
       <td>ExecutePsop provides the high-level execution entry (ExecutePsop.builder().execute()), with the embedded WorkflowExecutor DAG executor, supporting execution topologies such as linear, parallel, conditional jump, and self-loop, handling dependency resolution, parallel scheduling, and execution lifecycle management.</td>
@@ -800,7 +806,12 @@ This version's modules include registry-center, orchestration-center, A2A-T SDK 
     </tr>
     <tr>
       <td>registry-center Integration</td>
-      <td>RegistryClient retrieves AgentCards and PSOP resources, using its own token and TLS identity.</td>
+      <td>RegistryClient fetches AgentCards from Registry Center. LoadPsop loads and searches PSOPs through Orchestration Center.</td>
+    </tr>
+    <tr>
+      <td>Monitoring</td>
+      <td>Execution reporting and telemetry</td>
+      <td>Hosts can use CenterExecutionReporting to send execution events to Orchestration Center with disk buffering and retries. Separately, hosts can inject Observability for workflow and step spans and metrics.</td>
     </tr>
     <tr>
       <td rowspan="2">Spring Boot Integration</td>
@@ -877,6 +888,7 @@ This version's modules include registry-center, orchestration-center, A2A-T SDK 
     </tr>
   </thead>
   <tbody>
+    <tr>
       <td rowspan="3">Portal Framework</td>
       <td>Portal Shell</td>
       <td>Provides unified navigation, authentication, theme, internationalization (i18n), and routing capabilities; any web page can be integrated as a plugin.</td>
@@ -896,7 +908,7 @@ This version's modules include registry-center, orchestration-center, A2A-T SDK 
     </tr>
     <tr>
       <td>Source-code Plugins</td>
-      <td>Provides orchestration-center (workflow design), execution-center (workflow execution and statistics), skill-center (Skill Center mount), and the hello-portal sample plugin.</td>
+      <td>The execution-center and skill-center source plugins are enabled by default. The hello-portal example and orchestration-center source plugin are disabled. The bundled plugin provides orchestration.</td>
     </tr>
     <tr>
       <td rowspan="1">Shared Components</td>
@@ -906,7 +918,7 @@ This version's modules include registry-center, orchestration-center, A2A-T SDK 
     <tr>
       <td rowspan="2">Gateway Proxy</td>
       <td>Backend Proxy</td>
-      <td>Uniformly proxies requests to the registry-center (/api/registry-center), orchestration-center (/api/orchestrate, including SSE), and observation-center (/api/observe), and provides direct-compatibility paths for /rest/v1/orchestrate and /rest/v1/registry-center.</td>
+      <td>Portal proxies Registry Center requests under /api/registry-center/ and Orchestration Center requests under /api/orchestrate/ (including SSE). It also supports /rest/v1/registry-center/ and /rest/v1/orchestrate/. The supplied Nginx configuration allows only GET and HEAD on /api/observe/.</td>
     </tr>
     <tr>
       <td>Observation Read-only</td>
@@ -1015,8 +1027,8 @@ registry-center is delivered as source code only, without binary installation pa
 > **Note:**
 >
 > - See requirements.txt for the complete dependency list.
-> - a2a-sdk[signing] provides AgentCard signing and verification capabilities. The registry-center digitally signs registered AgentCards.
-> - The registry-center itself does not provide login authentication, authorization, user management, encryption/decryption, or key management capabilities. These security infrastructure must be provided by the integrator's system.
+> - a2a-sdk[signing] supports AgentCard signing and verification. Signing depends on the configuration and key material.
+> - The registry authorizes requests by operation and role. Operators configure identity providers, trust material and key management. The registry has no standalone user directory.
 > - Certificate requirements: Identity certificate server.cer (required, pem encoding, X.509v3 format), private key server_key.pem (required, pem encoding), private key password cert_pwd (required, stored in ciphertext), trust certificate trust.cer (required when verify_client=true), revocation list revocationlist.crl (optional).
 > - Certificate verification failure will cause process startup failure; certificate changes require process restart to take effect.
 
@@ -1518,6 +1530,7 @@ workflow-engine-sdk-java is currently released as v1.0.0 and is delivered in two
 | Lombok | 1.18.38 | Code generation (annotation processor, provided scope) |
 | Spring Boot | 3.3.10 | spring-boot-starter auto-configuration |
 | gRPC | 1.81.0 | A2A gRPC transport |
+| net.openan:observability-sdk | 1.0.0 | Workflow and step telemetry |
 | Log4j2 | 2.24.3 | Logging |
 | JUnit Jupiter | 5.10.2 | Unit testing framework |
 
@@ -1638,7 +1651,7 @@ openan-portal is the OpenAN Unified Portal (pluggable Portal framework), deploye
 
 > **Note:**
 >
-> - The portal itself has no backend services; backends such as the registry-center (5000), orchestration-center (5001), and observation-center (5002) are deployed externally and accessed through the portal gateway proxy.
+> - Portal accesses Registry Center and Orchestration Center through a gateway. The standalone template forwards read-only `/api/observe/` requests to `127.0.0.1:5002`. See [Quick Start](quick_start.md#observation-center-manual-installation) for the observability query API.
 > - The default port is 3003 in development mode (npm run dev) and 8080 for the production container.
 > - The portal login/user management UI depends on the orchestration-center backend authentication APIs (/auth/*, carried by session cookies); the registry-center itself has no built-in user management system.
 
@@ -1779,7 +1792,7 @@ workflow-engine-sdk-python is currently released as v1.0.0 and is delivered in t
 
 | Dependency | Version | Purpose |
 |-----|------|------|
-| a2a-sdk | >= 1.1.2,<2 | A2A protocol implementation (http-server + grpc) |
+| a2a-sdk[grpc] | >= 1.1.2,<2 | A2A protocol and gRPC transport |
 | a2a-t-sdk | >= 1.2.0,<2 | A2A-T core metadata and content generation |
 | httpx | >= 0.27.0 | HTTP client |
 | loguru | >= 0.7.0 | Logging |
@@ -1798,7 +1811,7 @@ workflow-engine-sdk-python is currently released as v1.0.0 and is delivered in t
 
 ### Deliverables
 
-The observation center's first release provides source code only, with no binary installation packages. Source code is available from the [OpenAN community observation-center repository](https://github.com/project-openan/observability-center).
+The [observability-center repository](https://github.com/project-openan/observability-center) contains the frontend plugin and query service. The plugin ID is `observation-center`. See [releases](https://github.com/project-openan/observability-center/releases) for product versions and artifacts.
 
 **Table 1** Observation Center v1.0.0 Deliverable List
 
@@ -1809,7 +1822,7 @@ The observation center's first release provides source code only, with no binary
 > **Note:**
 >
 > - Frontend plugin build artifacts are UMD bundles deployed to the Portal static directory.
-> - Backend query service requires Python 3.9+ and running Prometheus, Jaeger, and OpenSearch storage backends.
+> - The query service requires Python 3.9+. Point `OBS_ARTIFACT_DIR` to workflow run reports. Configure Prometheus for metrics, Jaeger for traces and OpenSearch for logs.
 
 ### Operating System Compatibility
 
@@ -1838,7 +1851,7 @@ The observation center's first release provides source code only, with no binary
 > **Note:**
 >
 > - The frontend plugin can run without a backend service (using built-in mock data); the backend service is deployed only when live data is needed.
-> - All three storage backends are optional; when not deployed, the query service returns unavailable status for that data source without affecting other data sources.
+> - If a source is unavailable, `/healthz` can return HTTP 200 with `degraded`. Inspect each entry in `sources`. The task list can be empty without run reports even when telemetry stores are available.
 
 
 ## Observability SDK (observability-sdk-java)
@@ -1901,7 +1914,7 @@ observability-sdk-java v1.0.0 is delivered as Maven Central artifacts and source
 | io.opentelemetry:opentelemetry-api | 1.69.0 | OpenTelemetry API |
 | io.opentelemetry:opentelemetry-sdk | 1.69.0 | OpenTelemetry SDK |
 | io.opentelemetry:opentelemetry-exporter-otlp | 1.69.0 | OTLP exporter |
-| org.a2a-sdk:a2a-java | 1.2.0.Final | A2A protocol implementation (adapter) |
+| org.a2aproject.sdk | 1.2.0.Final | The A2A adapter depends on `a2a-java-sdk-client-transport-spi` and `a2a-java-sdk-server-common` |
 
 > **Note:**
 >
