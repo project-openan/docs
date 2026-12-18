@@ -1,4 +1,4 @@
-﻿<!--
+<!--
 Copyright (c) 2026 Huawei Technologies Co., Ltd.
 All Rights Reserved.
 
@@ -36,7 +36,7 @@ OpenAN version numbering uses year and month as the version number, allowing use
 
 # Version Introduction
 
-This version includes the modules registry-center, orchestration-center, A2A-T SDK (a2a-t-sdk-python, a2a-t-sdk-java), knowledge-service, observation-center, Workflow Engine SDK (workflow-engine-sdk-python), and Observability SDK (observability-sdk-java).
+This version's modules include registry-center, orchestration-center, A2A-T SDK (a2a-t-sdk-python, a2a-t-sdk-java), knowledge-service, Workflow Engine SDK (workflow-engine-sdk-python, workflow-engine-sdk-java), observation-center, Observability SDK (observability-sdk-java), and Unified Portal (openan-portal).
 
 - The main features of registry-center are shown in [Table 1](#table_registry_features). For detailed information on feature descriptions, please refer to [Registry-center User Guide](https://github.com/project-openan/registry-center/blob/main/docs/en/Registry%20Center%20User%20Guide.md).
   
@@ -49,8 +49,11 @@ This version includes the modules registry-center, orchestration-center, A2A-T S
 - The main features of workflow-engine-sdk-python are shown in [Table 5](#table_workflow_engine_sdk_features). For detailed information on feature descriptions, please refer to the [workflow-engine-sdk-python repository](https://github.com/project-openan/workflow-engine-sdk-python).
 
 - The main features of observation-center are shown in [Table 6](#table_observation_center_features). For detailed information on feature descriptions, please refer to the [Observation Center User Guide](https://github.com/project-openan/observability-center/blob/main/docs/en/Observation%20Center%20User%20Guide.md).
+- The main features of workflow-engine-sdk-java are shown in [Table 7](#table_we_sdk_java_features). For detailed information on feature descriptions, please refer to the [workflow-engine-sdk-java repository](https://github.com/project-openan/workflow-engine-sdk-java).
 
-- The main features of observability-sdk-java are shown in [Table 7](#table_observability_sdk_features). For detailed information on feature descriptions, please refer to the [observability-sdk-java repository](https://github.com/project-openan/observability-sdk-java).
+- The main features of observability-sdk-java are shown in [Table 8](#table_observability_sdk_features). For detailed information on feature descriptions, please refer to the [observability-sdk-java repository](https://github.com/project-openan/observability-sdk-java).
+
+- The main features of openan-portal are shown in [Table 9](#table_openan_portal_features). For detailed information on feature descriptions, please refer to the [openan-portal repository](https://github.com/project-openan/openan-portal).
 
 **Table 1** Registry-center Feature List<a id="table_registry_features" href="#"></a>
 <table border="0">
@@ -81,7 +84,7 @@ This version includes the modules registry-center, orchestration-center, A2A-T S
     </tr>
     <tr>
       <td>Semantic Search</td>
-      <td>Implements AgentCard semantic search based on Milvus vector database, supporting natural language description to match target Agents.</td>
+      <td>Provides semantic search over published AgentCards via LLM-based natural-language task matching; an optional Milvus vector mode is available (experimental; exact queries return 503 when only vector storage is enabled).</td>
     </tr>
     <tr>
       <td rowspan="4">Agent Governance</td>
@@ -103,14 +106,14 @@ This version includes the modules registry-center, orchestration-center, A2A-T S
     <tr>
       <td rowspan="2">CLI Management</td>
       <td>CLI Client</td>
-      <td>Provides a command-line interface (CLI), supporting management operations such as Agent query (full/detail), review (approve/reject), tag setting, etc.</td>
+      <td>Provides a command-line interface (CLI), supporting management operations such as Agent query (full/detail), review (agent approval to approve, agent reject to reject, agent unpublish to return to pending review, agent deprecate to deprecate), tag setting, etc.; each review action requires a --remark review comment (since v1.2.0, rejection and other review actions can be performed directly via the CLI; the publish/reject/deprecate/unpublish review REST APIs are all available, with unpublish newly added in v1.2.0).</td>
     </tr>
     <tr>
       <td>CLI Secure Input</td>
       <td>Sensitive input parameters for backend command lines use interactive input to avoid sensitive parameters being recorded in system logs.</td>
     </tr>
     <tr>
-      <td rowspan="3">Interface Services</td>
+      <td rowspan="5">Interface Services</td>
       <td>AgentCard Management API</td>
       <td>Provides REST interfaces for AgentCard registration, query, modification, deletion, etc., defaulting to HTTPS protocol to ensure communication security.</td>
     </tr>
@@ -123,17 +126,33 @@ This version includes the modules registry-center, orchestration-center, A2A-T S
       <td>Provides interfaces for external systems to download the registry-center's signature verification public key, used to verify the authenticity of AgentCard signatures.</td>
     </tr>
     <tr>
-      <td rowspan="3">Data Storage</td>
+      <td>Knowledge Graph API</td>
+      <td>Provides Agent knowledge graph interfaces based on the Neo4j graph database (node/relationship management, full-graph query, batch operations, import/export, Agent-graph synchronization), disabled by default and enabled through the configuration item knowledge_graph.enabled.</td>
+    </tr>
+    <tr>
+      <td>Web Console</td>
+      <td>Provides the registry-center Web frontend (registry-center-web), which can run standalone (development port 3004) or be embedded into the OpenAN Unified Portal as a plugin.</td>
+    </tr>
+    <tr>
+      <td rowspan="5">Data Storage</td>
       <td>File Storage</td>
       <td>Defaults to using the local file system to store AgentCard data. Data is saved in {installation directory}/data/agentcard.json.</td>
     </tr>
     <tr>
       <td>PostgreSQL Storage</td>
-      <td>Supports switching to PostgreSQL database for AgentCard data persistence, enabled through the configuration item persistence_mode=postgresql.</td>
+      <td>Supports switching to PostgreSQL database for AgentCard data persistence, enabled through the configuration item persistence.mode=postgresql.</td>
+    </tr>
+    <tr>
+      <td>MySQL Storage</td>
+      <td>Supports switching to MySQL database for AgentCard data persistence, enabled through the configuration item persistence.mode=mysql.</td>
+    </tr>
+    <tr>
+      <td>GaussDB Storage</td>
+      <td>Supports switching to GaussDB database for AgentCard data persistence, enabled through the configuration item persistence.mode=gauss.</td>
     </tr>
     <tr>
       <td>SQLite Storage</td>
-      <td>Supports using SQLite embedded database for data persistence (in development), enabled through the configuration item persistence_mode=sqlite, suitable for lightweight deployment scenarios.</td>
+      <td>Supports using SQLite embedded database for data persistence, enabled through the configuration item persistence.mode=sqlite, suitable for lightweight deployment scenarios.</td>
     </tr>
     <tr>
       <td rowspan="7">Security Capabilities</td>
@@ -150,7 +169,7 @@ This version includes the modules registry-center, orchestration-center, A2A-T S
     </tr>
     <tr>
       <td>Log Audit</td>
-      <td>Defaults to logging to an independent log file, recording 6 key elements of critical operations; also provides log audit callback functions for custom implementation.</td>
+      <td>Defaults to logging to an independent log file (log/audit/audit.log), recording 8 key elements of critical operations (time, client IP, user, level, operation name, operation object, result, details); also provides log audit callback functions for custom implementation.</td>
     </tr>
     <tr>
       <td>Certificate Verification</td>
@@ -167,7 +186,7 @@ This version includes the modules registry-center, orchestration-center, A2A-T S
     <tr>
       <td rowspan="1">Extensibility</td>
       <td>Callback Function Reservation</td>
-      <td>Reserves authentication, authorization, encryption/decryption, key management, and log audit callback function interfaces in the source code, allowing integrators to customize implementations based on their own system security infrastructure.</td>
+      <td>Reserves authentication (AUTHENTICATE), integration interface authentication (INTEGRATION_AUTHENTICATE), encryption/decryption (DECRYPT), and log audit (AUDIT) callback function interfaces in the source code, allowing integrators to customize implementations based on their own system security infrastructure.</td>
     </tr>
   </tbody>
 </table>
@@ -242,7 +261,7 @@ This version includes the modules registry-center, orchestration-center, A2A-T S
     </tr>
     <tr>
       <td>PostgreSQL Storage</td>
-      <td>Supports switching to PostgreSQL database for workflow data persistence, enabled through the configuration item persistence_mode=postgresql, with automatic table creation on startup.</td>
+      <td>Supports switching to PostgreSQL database for workflow data persistence, enabled through the configuration item persistence.mode=postgresql, with automatic table creation on startup.</td>
     </tr>
     <tr>
       <td>MySQL Storage</td>
@@ -644,7 +663,56 @@ This version includes the modules registry-center, orchestration-center, A2A-T S
   </tbody>
 </table>
 
-**Table 7** observability-sdk-java Feature List<a id="table_observability_sdk_features" href="#"></a>
+**Table 7** workflow-engine-sdk-java Feature List<a id="table_we_sdk_java_features" href="#"></a>
+<table border="0">
+  <thead>
+    <tr>
+      <th>Category</th>
+      <th>Feature</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+      <td rowspan="2">Workflow Execution</td>
+      <td>PSOP Execution Engine</td>
+      <td>ExecutePsop provides the high-level execution entry (ExecutePsop.builder().execute()), with the embedded WorkflowExecutor DAG executor, supporting execution topologies such as linear, parallel, conditional jump, and self-loop, handling dependency resolution, parallel scheduling, and execution lifecycle management.</td>
+    </tr>
+    <tr>
+      <td>Host Callback Contract</td>
+      <td>The host injects business decisions by implementing ControlPoint callbacks (onTask, onSelfTask, onRoute, onNegotiation); the engine never calls an LLM, and A2A-T content generation and semantic validation are performed by the host via a2a-t-sdk.</td>
+    </tr>
+    <tr>
+      <td rowspan="1">Transport and Authentication</td>
+      <td>A2A Transport and Agent Authentication</td>
+      <td>A2ATransport encapsulates A2A/A2A-T transport, supporting TLS and mutual authentication; Agents declaring securitySchemes get automatic login and token management, with credentials supporting enc: encrypted storage (decrypted via A2AT_CRED_KEY).</td>
+    </tr>
+    <tr>
+      <td rowspan="1">Protocol Extensions</td>
+      <td>Extension Interactions</td>
+      <td>Supports Task-T, Negotiation-T, Authorization-T, and Notification-T protocol extension interactions.</td>
+    </tr>
+    <tr>
+      <td rowspan="2">External System Integration</td>
+      <td>orchestration-center Integration</td>
+      <td>ExecutePsop/LoadPsop search and execute orchestration-center workflows by intent; OrchestrationAccountAuth handles account authentication and token renewal.</td>
+    </tr>
+    <tr>
+      <td>registry-center Integration</td>
+      <td>RegistryClient retrieves AgentCards and PSOP resources, using its own token and TLS identity.</td>
+    </tr>
+    <tr>
+      <td rowspan="2">Spring Boot Integration</td>
+      <td>Auto-configuration</td>
+      <td>spring-boot-starter provides A2AAutoConfiguration, which auto-assembles AgentCard, RestHandler, DefaultRequestHandler, the event bus, and A2AController (message send/task query/cancel/subscribe), enabled via a2at.server.enabled.</td>
+    </tr>
+    <tr>
+      <td>Sample Applications</td>
+      <td>The samples module provides end-to-end samples such as HostQuickStart (minimal A2A host) and SpringSpnDemo (SPN cross-city diagnosis: Spring Boot Workbench Agent collaborating with embedded OMC Agents).</td>
+    </tr>
+  </tbody>
+</table>
+
+**Table 8** observability-sdk-java Feature List<a id="table_observability_sdk_features" href="#"></a>
 <table border="0">
   <thead>
     <tr>
@@ -697,15 +765,68 @@ This version includes the modules registry-center, orchestration-center, A2A-T S
   </tbody>
 </table>
 
+**Table 9** openan-portal Feature List<a id="table_openan_portal_features" href="#"></a>
+<table border="0">
+  <thead>
+    <tr>
+      <th>Category</th>
+      <th>Feature</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+      <td rowspan="3">Portal Framework</td>
+      <td>Portal Shell</td>
+      <td>Provides unified navigation, authentication, theme, internationalization (i18n), and routing capabilities; any web page can be integrated as a plugin.</td>
+    </tr>
+    <tr>
+      <td>Plugin Mechanism</td>
+      <td>Supports three loading modes: source-code plugins, local UMD bundles, and remote bundles; plugins follow the PluginManifest specification (@openan/portal-sdk provides the specification and validator).</td>
+    </tr>
+    <tr>
+      <td>Plugin Manager</td>
+      <td>Supports enabling/disabling plugins at runtime and persisting plugin preferences per user; administrators can manage accounts and roles via the user management page.</td>
+    </tr>
+    <tr>
+      <td rowspan="2">Built-in Plugins</td>
+      <td>Bundle Plugins</td>
+      <td>Built-in UMD bundle plugins including registry-center, orchestration-center, observation-center, virtual-showroom, an-ontology, and scenario-showcase.</td>
+    </tr>
+    <tr>
+      <td>Source-code Plugins</td>
+      <td>Provides orchestration-center (workflow design), execution-center (workflow execution and statistics), skill-center (Skill Center mount), and the hello-portal sample plugin.</td>
+    </tr>
+    <tr>
+      <td rowspan="1">Shared Components</td>
+      <td>Workflow Canvas</td>
+      <td>@openan/shared-workflow provides the workflow canvas component shared by the orchestration/execution plugins (UnifiedWorkflow, supporting view/edit dual modes).</td>
+    </tr>
+    <tr>
+      <td rowspan="2">Gateway Proxy</td>
+      <td>Backend Proxy</td>
+      <td>Uniformly proxies requests to the registry-center (/api/registry-center), orchestration-center (/api/orchestrate, including SSE), and observation-center (/api/observe), and provides direct-compatibility paths for /rest/v1/orchestrate and /rest/v1/registry-center.</td>
+    </tr>
+    <tr>
+      <td>Observation Read-only</td>
+      <td>The observation-center proxy only allows GET/HEAD requests; write operations go directly to the backend without passing through the portal.</td>
+    </tr>
+    <tr>
+      <td rowspan="1">Deployment</td>
+      <td>Containerized Deployment</td>
+      <td>Provides Dockerfile and docker-compose.yml for single-container deployment (built-in Nginx, default port 8080), plus a standalone Nginx deployment script; TLS is terminated uniformly by an external gateway in production.</td>
+    </tr>
+  </tbody>
+</table>
+
 # Version Compatibility
 
 ## Registry-center
 
 ### Deliverables
 
-The initial release of registry-center only provides source code, without binary installation packages. Source code can be obtained from the [OpenAN community registry-center repository](https://github.com/project-openan/registry-center).
+registry-center is delivered as source code only, without binary installation packages. Source code can be obtained from the [OpenAN community registry-center repository](https://github.com/project-openan/registry-center).
 
-**Table 1** Registry-center v1.0.0 Deliverable List
+**Table 1** Registry-center v1.2.0 Deliverable List
 
 <table border="0">
   <thead>
@@ -726,13 +847,13 @@ The initial release of registry-center only provides source code, without binary
 
 > **Note:**
 >
-> - The initial release only delivers source code; deliverables do not include build engineering or binary installation packages.
+> - registry-center delivers source code only; deliverables do not include build engineering or binary installation packages.
 > - Users need to complete build and deployment installation themselves. After installation, file and directory permissions must be minimized (file permission 400, directory permission 700, executable .sh file permission 500).
 > - Only files under {installation directory}/etc require writable permissions; all other files have only readable permissions.
 
 ### Operating System Version Compatibility
 
-**Table 2** Registry-center v1.0.0 Supported Scenarios
+**Table 2** Registry-center v1.2.0 Supported Scenarios
 
 | Operating System | Version | Architecture | Applicability |
 |---------|------|------|----------|
@@ -748,40 +869,46 @@ The initial release of registry-center only provides source code, without binary
 
 ### Runtime Environment Version Compatibility
 
-**Table 3** Registry-center v1.0.0 Runtime Environment Requirements
+**Table 3** Registry-center v1.2.0 Runtime Environment Requirements
 
 | Software | Version Requirement | Purpose |
 |-----|---------|------|
 | Python | >= 3.12 | Registry-center service runtime environment |
-| PostgreSQL (optional) | >= 12 | Data persistence database; not required under file storage or SQLite storage mode |
+| PostgreSQL (optional) | >= 12 | Data persistence database; not required under file storage or SQLite storage mode (nor under mysql/gauss modes) |
 | Milvus (optional) | >= 2.6 | Vector database required for semantic search capability |
 
 > **Note:**
 >
 > - The registry-center service is started via `python -m agent_registry.start`, defaulting to listening on `127.0.0.1:5000`.
 > - IP and port can be modified as needed. The configuration file is {installation directory}/etc/conf/server.conf.
-> - Defaults to file storage mode (persistence_mode=file), with data saved in {installation directory}/data/agentcard.json. Supports switching to postgresql or sqlite (in development) storage mode. The configuration file is {installation directory}/etc/conf/persistence.conf.
+> - Defaults to file storage mode (persistence.mode=file), with data saved in {installation directory}/data/agentcard.json. Supports switching to postgresql, sqlite, mysql, or gauss storage mode. The configuration file is {installation directory}/etc/conf/persistence.conf, and database connection configurations are located in the {installation directory}/etc/conf/db/ directory (with configuration templates for each database).
 > - Milvus is an optional dependency for the semantic search feature; if semantic search is not used, Milvus does not need to be deployed.
 
 ### Core Dependency Version Compatibility
 
-**Table 4** Registry-center v1.0.0 Core Python Dependencies
+**Table 4** Registry-center v1.2.0 Core Python Dependencies
 
 | Dependency | Version | Purpose |
 |-----|------|------|
-| a2a-sdk | >= 1.0.0a1 | A2A protocol implementation |
-| a2a-sdk[signing] | >= 1.0.0a1 | AgentCard signing capability |
-| fastapi | >= 0.115.11 | REST API framework |
-| uvicorn | >= 0.34.0 | ASGI server |
+| a2a-sdk[signing] | >= 1.0.0a1 | A2A protocol implementation and AgentCard signing capability |
+| fastapi | >= 0.163.2 | REST API framework |
+| uvicorn | >= 0.47.0 | ASGI server |
+| starlette | >= 1.3.1, < 2 | ASGI framework core |
 | loguru | >= 0.7.3 | Logging |
-| cryptography | ~= 46.0.5 | Cryptographic algorithm support |
+| cryptography | >= 50.0.0, < 52 | Cryptographic algorithm support |
 | pymilvus | ~= 2.6.12 | Milvus vector database client (semantic search) |
-| PyJWT | ~= 2.10.1 | JWT token processing |
-| requests | ~= 2.32.3 | HTTP client |
-| httpx | ~= 0.28.1 | Async HTTP client |
+| openai | >= 2.26.0 | LLM invocation for semantic search |
+| PyJWT | >= 2.15.0, < 3 | JWT token processing |
+| requests | >= 2.33.0, < 3 | HTTPS client |
+| httpx | ~= 0.28.1 | Async HTTPS client |
 | environs | ~= 15.0.1 | Environment variable parsing |
+| python-dotenv | >= 1.1.0, < 2 | .env environment variable loading |
+| PyYAML | >= 6.0.3 | YAML parsing |
 | limits | ~= 4.0.0 | Rate limiting |
-| starlette | ~= 0.50.0 | ASGI framework core |
+| psycopg2-binary | >= 2.9.10 | PostgreSQL driver |
+| PyMySQL | >= 1.1.0, < 2.0 | MySQL driver |
+| DBUtils | >= 3.0, < 4.0 | Database connection pool |
+| neo4j | >= 5.0.0 | Knowledge graph database client |
 
 > **Note:**
 >
@@ -1207,6 +1334,211 @@ The initial release of a2a-t-sdk-java only provides source code, without binary 
 > - The A2A-T protocol is the telecom domain extension of the A2A (Agent-to-Agent) protocol, standardized and published by TM Forum.
 > - Negotiation context transmission follows the A2A project telecom extension URI convention, carried in Task.metadata through the `https://projects.tmforum.org/a2aproject/telecommunication/extensions/DATA-NEGOTIATION-T/v1` key.
 
+## workflow-engine-sdk-java
+
+### Deliverables
+
+workflow-engine-sdk-java is currently released as v1.0.0 and is delivered in two forms: Maven artifacts and source code, with the artifacts net.openan.workflow.sdk:workflow-engine and net.openan.workflow.sdk:spring-boot-starter available from the [Maven Central page](https://central.sonatype.com/artifact/net.openan.workflow.sdk/workflow-engine/1.0.0). Source code can be obtained from the [OpenAN community workflow-engine-sdk-java repository](https://github.com/project-openan/workflow-engine-sdk-java).
+
+**Table 1** workflow-engine-sdk-java v1.0.0 Deliverable List
+
+<table border="0">
+  <thead>
+    <tr>
+      <th>Delivery Form</th>
+      <th>Name</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Source Code</td>
+      <td>workflow-engine-sdk-java source code</td>
+      <td>Complete source code, including three Maven modules: core engine, Spring Boot Starter, and samples</td>
+    </tr>
+    <tr>
+      <td>Maven Artifact</td>
+      <td>workflow-engine</td>
+      <td>Core engine module, providing workflow DAG execution, A2A transport and authentication, protocol extensions, and orchestration-center/registry-center integration capabilities (groupId: net.openan.workflow.sdk)</td>
+    </tr>
+    <tr>
+      <td>Maven Artifact</td>
+      <td>spring-boot-starter</td>
+      <td>Spring Boot auto-configuration module, providing A2A server auto-assembly capability</td>
+    </tr>
+  </tbody>
+</table>
+
+> **Note:**
+>
+> - Release versions are published to Maven Central; import the artifact for your integration method: workflow engine `net.openan.workflow.sdk:workflow-engine:1.0.0`, or Spring Boot server auto-configuration `net.openan.workflow.sdk:spring-boot-starter:1.0.0`.
+> - Users can import the SDK via Maven dependencies, or build it themselves via `mvn -B clean verify` (use `mvn -DskipTests package` to skip tests).
+> - samples is a sample module (workflow-engine-samples) and is not released as an SDK artifact; it is for development reference only.
+
+### Operating System Version Compatibility
+
+**Table 2** workflow-engine-sdk-java v1.0.0 Supported Scenarios
+
+| Operating System | Version | Architecture | Applicability |
+|---------|------|------|----------|
+| openEuler | 22.03 LTS SP3 | x86_64, ARM64 | Recommended for production |
+| Ubuntu | 22.04 | x86_64, ARM64 | Available for production |
+| Windows | Windows 10/11 | x86_64 | Development and debugging only |
+
+> **Note:**
+>
+> - The SDK is a pure Java library deployed with the host application, theoretically supporting all platforms where JDK 17+ can run.
+> - Windows environment is only for development and debugging; production deployment is not supported.
+> - Except for the Spring Boot Starter, the SDK itself does not provide HTTP services; the transport layer and deployment environment must be provided by the integrator's business system.
+
+### Runtime Environment Version Compatibility
+
+**Table 3** workflow-engine-sdk-java v1.0.0 Runtime Environment Requirements
+
+| Software | Version Requirement | Purpose |
+|-----|---------|------|
+| JDK | >= 17 | SDK runtime environment |
+| Maven | >= 3.6 | Build and dependency management tool |
+
+> **Note:**
+>
+> - The engine itself does not call LLMs; when host callbacks are used together with a2a-t-sdk, LLM-related functions depend on an external LLM service (OpenAI protocol compatible).
+
+### Core Dependency Version Compatibility
+
+**Table 4** workflow-engine-sdk-java v1.0.0 Core Dependencies
+
+| Dependency | Version | Purpose |
+|-----|------|------|
+| A2A Java SDK (org.a2aproject.sdk) | 1.2.0.Final | A2A protocol implementation (spec-grpc/transport) |
+| a2a-t-sdk (net.openan.a2a-t.sdk) | 1.1.1 | A2A-T client/server facades (used by host callbacks) |
+| Jackson Databind/Annotations/Core | 2.22.0 | JSON serialization and deserialization |
+| Lombok | 1.18.38 | Code generation (annotation processor, provided scope) |
+| Spring Boot | 3.3.10 | spring-boot-starter auto-configuration |
+| gRPC | 1.81.0 | A2A gRPC transport |
+| Log4j2 | 2.24.3 | Logging |
+| JUnit Jupiter | 5.10.2 | Unit testing framework |
+
+> **Note:**
+>
+> - See the pom.xml of each module for the complete dependency list.
+> - Lombok is a compile-time dependency (provided scope) and is not required at runtime.
+
+### Module Version Compatibility
+
+**Table 5** workflow-engine-sdk-java v1.0.0 Module List
+
+| Module | ArtifactId | Purpose |
+|------|-----------|------|
+| Core Engine | workflow-engine | Workflow DAG execution, A2A transport and authentication, protocol extensions, orchestration-center/registry-center integration |
+| Spring Boot Starter | spring-boot-starter | A2A server Spring Boot auto-configuration (A2AAutoConfiguration, A2AController, etc.) |
+| Samples | workflow-engine-samples | End-to-end samples such as HostQuickStart and SpringSpnDemo |
+
+### Configuration Item Compatibility
+
+**Table 6** workflow-engine-sdk-java v1.0.0 Configuration Item Description
+
+| Category | Configuration Item | Default Value | Description |
+|---------|-------|-------|------|
+| Protocol Debugging | WORKFLOW_ENGINE_PROTOCOL_INCLUDE_BODY | true | Whether protocol debug logs output request/response bodies |
+| Protocol Debugging | WORKFLOW_ENGINE_PROTOCOL_MAX_BODY_CHARS | 100000 | Maximum character count of protocol log bodies |
+| Prompt Runtime | A2AT_LANGUAGE | zh-CN | Prompt resource language, supporting zh-CN and en-US |
+| Prompt Runtime | A2AT_PROMPT_SOURCE_TYPE | classpath | Prompt resource source type (classpath/local_file) |
+| Prompt Runtime | A2AT_PROMPT_RESOURCE_LOCAL_ROOT_DIR | (empty) | Custom resource root directory path |
+| Compliance Validation | A2AT_PROMPT_COMPLIANCE_ENABLED | false | Whether to enable server-side compliance validation |
+| LLM Runtime | A2AT_LLM_PROVIDER | openai | LLM provider (OpenAI-compatible API) |
+| LLM Runtime | A2AT_LLM_MODEL | deepseek-chat | Model name |
+| LLM Runtime | A2AT_LLM_API_KEY | (placeholder) | API key |
+| LLM Runtime | A2AT_LLM_BASE_URL | https://api.deepseek.com | API base address |
+| LLM Runtime | A2AT_LLM_MAX_TOKENS | 4000 | Maximum number of tokens |
+| LLM Runtime | A2AT_LLM_TEMPERATURE | 0 | Sampling temperature |
+| LLM Runtime | A2AT_LLM_TIMEOUT_SECONDS | 60 | Request timeout (seconds) |
+| LLM Runtime | A2AT_LLM_HISTORY_WINDOW | 10 | Number of messages in the conversation history window |
+| LLM Runtime | A2AT_LLM_SESSION_MAX_TOTAL | 300 | Maximum total number of sessions |
+| LLM Runtime | A2AT_LLM_SESSION_MAX_PER_PROVIDER | 100 | Maximum sessions per provider |
+| Negotiation | A2AT_NEGOTIATION_STATE_STORE_TYPE | in_memory | Negotiation state storage type |
+| Credential Encryption | A2AT_CRED_KEY | (placeholder) | Credential encryption key (32-byte hex, used to decrypt enc:-prefixed passwords) |
+
+> **Note:**
+>
+> - Configuration items are managed through the .env file and OS environment variables; the configuration template is .env.example at the repository root.
+> - The engine itself does not call LLMs; the A2AT_LLM_* configurations are used by host callback components (together with a2a-t-sdk).
+
+## openan-portal
+
+### Deliverables
+
+openan-portal is the OpenAN Unified Portal (pluggable Portal framework), deployed as a static frontend with Nginx, with backend services deployed externally. Source code can be obtained from the [OpenAN community openan-portal repository](https://github.com/project-openan/openan-portal).
+
+**Table 1** openan-portal v1.2.0 Deliverable List
+
+<table border="0">
+  <thead>
+    <tr>
+      <th>Delivery Form</th>
+      <th>Name</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Source Code</td>
+      <td>openan-portal source code</td>
+      <td>Complete source code, including the Portal shell, the @openan/portal-sdk plugin specification, the @openan/shared-workflow shared canvas components, built-in plugins, and integration adapters</td>
+    </tr>
+    <tr>
+      <td>Deployment Assets</td>
+      <td>Dockerfile / docker-compose.yml</td>
+      <td>Single-container deployment assets with built-in Nginx listening on port 8080 by default, backend services deployed externally</td>
+    </tr>
+    <tr>
+      <td>Deployment Package</td>
+      <td>openan-portal-v1.2.0.tar.gz</td>
+      <td>Full v1.2.0 deployment package with static assets, bundled plugins, deployment scripts and bilingual deployment guides; after extraction run sha256sum -c SHA256SUMS to verify integrity, then deploy following the bundled README-DEPLOY-EN.md / README-DEPLOY.md</td>
+    </tr>
+    <tr>
+      <td>Deployment Package</td>
+      <td>openan-portal-dist.tar.gz</td>
+      <td>Static-assets-only package for integrations with an existing deployment pipeline; deployment scripts and the integrity checklist are not included</td>
+    </tr>
+  </tbody>
+</table>
+
+> **Note:**
+>
+> - The full deployment package and its verification/deployment files can be downloaded from the [openan-portal v1.2.0 Release](https://github.com/project-openan/openan-portal/releases/tag/v1.2.0); the release build verifies required routes and asset hashes.
+> - The image can be built and deployed via `docker compose up --build` (image name openan-portal:local); a standalone Nginx deployment script is also provided.
+> - The portal itself defaults to HTTP; in production, TLS is terminated uniformly by an external gateway/load balancer.
+
+### Operating System Version Compatibility
+
+**Table 2** openan-portal v1.2.0 Supported Scenarios
+
+| Operating System | Version | Architecture | Applicability |
+|---------|------|------|----------|
+| openEuler | 22.03 LTS SP3 | x86_64, ARM64 | Recommended for production (container deployment) |
+| Ubuntu | 22.04 | x86_64, ARM64 | Available for production (container deployment) |
+| Windows/macOS | 10/11, 13+ | x86_64 | Development and debugging only |
+
+> **Note:**
+>
+> - The portal runs as a static frontend plus Nginx; container deployment is recommended in production.
+> - Windows/macOS environments are only for development and debugging.
+
+### Runtime Environment Version Compatibility
+
+**Table 3** openan-portal v1.2.0 Runtime Environment Requirements
+
+| Software | Version Requirement | Purpose |
+|-----|---------|------|
+| Node.js | >= 20.19 | Frontend build and local development |
+| Docker Engine | Compose v2 support | Containerized deployment |
+
+> **Note:**
+>
+> - The portal itself has no backend services; backends such as the registry-center (5000), orchestration-center (5001), and observation-center (5002) are deployed externally and accessed through the portal gateway proxy.
+> - The default port is 3003 in development mode (npm run dev) and 8080 for the production container.
+> - The portal login/user management UI depends on the orchestration-center backend authentication APIs (/auth/*, carried by session cookies); the registry-center itself has no built-in user management system.
 
 ## workflow-engine-sdk-python
 

@@ -128,6 +128,8 @@ The bootstrap node needs the tar tool installed.
 
 OpenAN provides the unified installation tool [openan-installation](https://github.com/project-openan/openan-installation), which completes installation, verification, and uninstallation with a single command, without manually preparing runtimes and dependencies. It supports two types of environments: binary single-node (VM/bare metal) and containerized Kubernetes clusters. Each installation method follows the unified flow of "Preparation → Configuration Items → Installation → Verification → Uninstallation". For detailed instructions, see the [Quick Installation Guide](https://github.com/project-openan/openan-installation/blob/main/docs/en/quick-installation-guide.en.md).
 
+> **Note**: The one-click installation targets platform services such as the registry-center and orchestration-center. The A2A-T SDKs and workflow-engine-sdk-python/java are libraries embedded in host Agent processes and are not covered by one-click installation; see [2.4 A2A-T SDK Offline Installation Steps](#24-a2a-t-sdk-offline-installation-steps), [2.5 workflow-engine-sdk-python Installation](#25-workflow-engine-sdk-python-installation) and [2.6 workflow-engine-sdk-java Installation](#26-workflow-engine-sdk-java-installation).
+
 ### 2.2.1 Binary One-Click Installation (VM/Bare Metal)
 
 The script automatically detects and installs missing dependencies (Python, Node.js, nginx, etc.), deploys the registry-center, orchestration-center backend and frontend, and automatically configures the unified Nginx entry point.
@@ -303,11 +305,9 @@ The Python SDK source code is in the `a2a-t-sdk-python` repository, and the end-
 
 The Java SDK source code and examples are both in the `a2a-t-sdk-java` repository. Before running, you need to prepare JDK 17+, Maven, and configure an available LLM service address and API Key.
 
----
+## 2.5 workflow-engine-sdk-python Installation
 
-## 2.5 Workflow Engine SDK Installation
-
-The Workflow Engine SDK (workflow-engine-sdk-python, package name `workflow-exec-engine`) is an embedded workflow execution engine for host agents. It is published on PyPI and can be installed via pip:
+workflow-engine-sdk-python (package name workflow-exec-engine) is not covered by one-click installation: it is delivered as a PyPI package and imported into host Agents after pip installation.
 
 ```bash
 python -m pip install workflow-exec-engine==1.0.0
@@ -315,11 +315,19 @@ python -m pip install workflow-exec-engine==1.0.0
 
 Installation is successful when the command exits with code 0 and prints a summary line beginning with `Successfully installed` (containing `workflow-exec-engine-1.0.0`). If the package is already installed, pip prints `Requirement already satisfied: workflow-exec-engine==1.0.0` instead. Run `python -m pip show workflow-exec-engine` to confirm the installed version.
 
-Requires Python >= 3.12. The SDK is an embedded library deployed with the host application; it has no standalone service process.
+Configure an available LLM service address and API Key before running. Requires Python >= 3.12. The SDK is an embedded library deployed with the host application; it has no standalone service process.
+
+## 2.6 workflow-engine-sdk-java Installation
+
+workflow-engine-sdk-java is a workflow execution engine (Java implementation) running as an embedded library inside the host Agent. It provides PSOP workflow DAG execution, A2A/A2A-T transport and authentication, execution observation reporting, and orchestration-center/registry-center integration; business content generation and validation are injected by the host through callbacks (used together with a2a-t-sdk). The engine ships no installer, is not covered by one-click installation, and is imported into the host Agent project as Maven artifacts.
+
+How to import: add the dependencies to the host project's pom.xml (groupId: `net.openan.workflow.sdk`, modules: `workflow-engine`, `spring-boot-starter`); the source code and examples are in the `workflow-engine-sdk-java` repository ([repository address](https://github.com/project-openan/workflow-engine-sdk-java)). Before running, prepare JDK 17+ and Maven 3.6+. The engine itself does not call LLMs; when host callbacks are used together with a2a-t-sdk, configure an available LLM service address and API Key.
+
+Installation is successful when `mvn dependency:get -Dartifact=net.openan.workflow.sdk:workflow-engine:1.0.0` exits with code 0 (the artifact resolves and downloads from Maven Central), or when the build finishes with `BUILD SUCCESS` after adding the dependencies above to the host project's pom.xml and running `mvn compile`.
 
 ---
 
-## 2.6 Knowledge-service Installation
+## 2.7 Knowledge-service Installation
 
 knowledge-service is deployed independently with Docker Compose. The deployment runs four services: `postgresql` with pgvector, `opensearch`, `backend`, and `web`. The following commands run in the repository root on the deployment host.
 
@@ -432,6 +440,8 @@ The orchestration-center is a visual orchestration platform for multi-agent coll
 
 #### 3.1.1.3 Start orchestration-center Frontend Interface
 [For startup instructions, see the Orchestration Center User Guide](https://github.com/project-openan/orchestration-center/blob/main/docs/en/Orchestration%20Center%20User%20Guide.md#223-install-frontend-dependencies-and-start)
+
+> **Note**: In production deployment, the registry-center Web console and orchestration-center frontend are integrated as plugins through the Unified Portal (openan-portal) and accessed via the unified Nginx entry; during development and debugging, they can be started independently as described above (the orchestration-center frontend defaults to port 3003).
 
 ### 3.1.2 Example Agent Introduction
   	 
@@ -569,7 +579,7 @@ For detailed instructions, see:
 
 knowledge-service provides document and graph knowledge bases, retrieval workflow orchestration, and question answering over the knowledge bases. The web application, Knowledge Studio, exposes five workspaces: Document Knowledge Base, Graph Knowledge Base, Knowledge Retrieval, Chat Test, and Model Management.
 
-After the deployment described in section 2.5 is running, open `http://localhost:8080/#/knowledge`, or the web address of the target server, and sign in with `admin` and the initial password.
+After the deployment described in section 2.7 is running, open `http://localhost:8080/#/knowledge`, or the web address of the target server, and sign in with `admin` and the initial password.
 
 ### 3.3.1 Register a Model
 
@@ -639,6 +649,20 @@ Through these capabilities, host Agents can drive multi-Agent collaboration work
 For detailed instructions, see:
 
 - [workflow-engine-sdk-python repository](https://github.com/project-openan/workflow-engine-sdk-python)
+
+### 3.4.2 workflow-engine-sdk-java
+
+workflow-engine-sdk-java is an embedded workflow execution engine for host Agents (Java implementation). Key features include:
+
+- **PSOP Workflow Execution**: `ExecutePsop` provides the `ExecutePsop.builder().execute()` high-level execution entry, with the embedded `WorkflowExecutor` DAG executor, supporting execution topologies such as linear, parallel, conditional jump, and self-loop.
+- **Host Callback Contract**: The host implements `ControlPoint` callbacks (onTask, onSelfTask, onRoute, onNegotiation) to inject business decisions; the engine never calls an LLM.
+- **A2A Transport and Authentication**: `A2ATransport` encapsulates A2A/A2A-T transport, supporting TLS and mutual authentication; Agents declaring securitySchemes get automatic login and token management.
+- **orchestration-center/registry-center Integration**: `ExecutePsop`/`LoadPsop` search and execute orchestration-center workflows by intent; `RegistryClient` retrieves AgentCards and PSOP resources.
+- **Spring Boot Integration**: spring-boot-starter provides A2A server auto-configuration (AgentCard, RestHandler, event bus, A2AController, etc.).
+
+Through these capabilities, Java host Agents can drive multi-Agent collaboration without building their own workflow execution framework, and interoperate with the orchestration-center and registry-center. For detailed instructions, see:
+
+- [workflow-engine-sdk-java repository](https://github.com/project-openan/workflow-engine-sdk-java)
 
 ## 3.5 Observation Center
 
