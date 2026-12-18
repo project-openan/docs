@@ -585,7 +585,7 @@ workflow-engine-sdk-python (package name workflow-exec-engine) is an embedded wo
 
 - **PSOP Execution**: Provides the `execute_psop` high-level execution entry and the `WorkflowExecutor` low-level DAG executor, supporting execution topologies such as linear, parallel, conditional jump, and self-loop.
 - **Host Callback Contract**: The host implements `ControlPoint` callbacks (on_task, on_route, on_negotiation, on_self_task) to inject business decisions; the engine never calls an LLM.
-- **A2A Transport and Authentication**: `A2ATransport` encapsulates A2A/A2A-T transport, supporting TLS and mutual authentication; Agents declaring securitySchemes get automatic login and token management.
+- **A2A-T Transport and Authentication**: `A2ATransport` encapsulates A2A/A2A-T transport, supporting TLS and mutual authentication; Agents declaring securitySchemes get automatic login and token management.
 - **Protocol Extensions**: `ExtensionSender` supports Authorization-T and Notification-T extension interactions.
 - **Orchestration-center Integration**: `search_psop`/`load_psop` search and load workflows by intent; `OrchestrationAccountAuth` handles account authentication and token renewal.
 - **Execution Observation Reporting**: `CenterExecutionReporting` reports execution events to the orchestration-center sequentially as CloudEvents; the local durable queue supports offline replay, and sensitive keys are automatically masked.

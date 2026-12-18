@@ -550,7 +550,7 @@ This version includes the modules registry-center, orchestration-center, A2A-T S
     </tr>
     <tr>
       <td rowspan="2">Transport and Authentication</td>
-      <td>A2A Transport</td>
+      <td>A2A-T Transport</td>
       <td>A2ATransport encapsulates A2A/A2A-T message transport, supporting protocol selection, TLS/CA certificates/mutual authentication, and timeout configuration for task polling and notification acknowledgement.</td>
     </tr>
     <tr>
