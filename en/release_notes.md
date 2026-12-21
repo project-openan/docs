@@ -50,8 +50,8 @@ This version's modules include registry-center, orchestration-center, A2A-T SDK 
 | Workflow Engine SDK (Python) | v1.0.0 | New | New Python workflow execution engine SDK. Supports PSOP dynamic loading and parsing, DAG dependency analysis, parallel task scheduling, A2A-T protocol interaction, execution state management, async event notification, and workflow execution reporting to orchestration center. | workflow-engine-sdk-python | Main features are shown in [Table 6](#table_workflow_engine_sdk_features). For details, see the [workflow-engine-sdk-python repository](https://github.com/project-openan/workflow-engine-sdk-python). | [GitHub Release](https://github.com/project-openan/workflow-engine-sdk-python/releases/tag/v1.0.0) | [PyPI files](https://pypi.org/project/workflow-exec-engine/1.0.0/#files) |
 | Workflow Engine SDK (Java) | v1.0.0 | New | New Java workflow execution engine SDK. Supports PSOP dynamic loading and parsing, DAG dependency analysis, parallel task scheduling, A2A-T protocol interaction, execution state management, event callback, execution reporting, Spring Boot integration, and workflow observability. | workflow-engine-sdk-java | Main features are shown in [Table 8](#table_we_sdk_java_features). For details, see the [workflow-engine-sdk-java repository](https://github.com/project-openan/workflow-engine-sdk-java). | [GitHub Release](https://github.com/project-openan/workflow-engine-sdk-java/releases/tag/v1.0.0) | [Engine JAR](https://repo.maven.apache.org/maven2/net/openan/workflow/sdk/workflow-engine/1.0.0/) · [Spring Boot starter JAR](https://repo.maven.apache.org/maven2/net/openan/workflow/sdk/spring-boot-starter/1.0.0/) |
 | Unified Portal | v1.2.0 | New | New OpenAN Unified Portal providing plugin-based unified access to component services. Supports agent management, workflow design, execution replay, observability, user management, role-based access control, and read-only guest access. | openan-portal | Main features are shown in [Table 10](#table_openan_portal_features). For details, see the [openan-portal repository](https://github.com/project-openan/openan-portal). | [GitHub Release](https://github.com/project-openan/openan-portal/releases/tag/v1.2.0) | [Deployment archive](https://github.com/project-openan/openan-portal/releases/download/v1.2.0/openan-portal-v1.2.0.tar.gz) |
-| Observation Center | v1.0.0 | New | New agent observation center providing workflow and task execution query, call chain tracing, log and metric analysis, multi-agent collaboration topology, and execution process visualization for runtime analysis and anomaly localization. | observability-center | Main features are shown in [Table 7](#table_observation_center_features). For details, see the [Observation Center User Guide](https://github.com/project-openan/observability-center/blob/main/docs/en/Observation%20Center%20User%20Guide.md). | [GitHub Release](https://github.com/project-openan/observability-center/releases/tag/v1.0.0) | [Source archive](https://github.com/project-openan/observability-center/archive/refs/tags/v1.0.0.tar.gz) |
-| Observability SDK | v1.0.0 | New | New agent observability SDK based on OpenTelemetry. Provides agent and workflow trace, metric, and log collection with context propagation, cross-service trace correlation, and OTLP data reporting for business application observability integration. | observability-sdk-java | Main features are shown in [Table 9](#table_observability_sdk_features). For details, see the [observability-sdk-java repository](https://github.com/project-openan/observability-sdk-java). | [GitHub Release](https://github.com/project-openan/observability-sdk-java/releases/tag/v1.0.0) | [Core JAR](https://repo.maven.apache.org/maven2/net/openan/observability-sdk/1.0.0/) · [A2A adapter JAR](https://repo.maven.apache.org/maven2/net/openan/observability-sdk-a2a-java/1.0.0/) · [Log4j2 adapter JAR](https://repo.maven.apache.org/maven2/net/openan/observability-sdk-log4j2/1.0.0/) |
+| Observation Center | v1.0.0 | New | New multi-agent collaboration observation center providing observation signal storage and display, as well as integration with third-party observability tools/platforms. | observability-center | Main features are shown in [Table 7](#table_observation_center_features). For details, see the [Observation Center User Guide](https://github.com/project-openan/observability-center/blob/main/docs/en/Observation%20Center%20User%20Guide.md). | [GitHub Release](https://github.com/project-openan/observability-center/releases/tag/v1.0.0) | [Source archive](https://github.com/project-openan/observability-center/archive/refs/tags/v1.0.0.tar.gz) |
+| Observability SDK | v1.0.0 | New | New multi-agent collaboration observability SDK. Based on OpenTelemetry, it provides trace, metric, and log collection for multi-agent collaboration scenarios, supports OTLP data reporting, and helps applications integrate observability capabilities. | observability-sdk-java | Main features are shown in [Table 9](#table_observability_sdk_features). For details, see the [observability-sdk-java repository](https://github.com/project-openan/observability-sdk-java). | [GitHub Release](https://github.com/project-openan/observability-sdk-java/releases/tag/v1.0.0) | [Core JAR](https://repo.maven.apache.org/maven2/net/openan/observability-sdk/1.0.0/) · [A2A adapter JAR](https://repo.maven.apache.org/maven2/net/openan/observability-sdk-a2a-java/1.0.0/) · [Log4j2 adapter JAR](https://repo.maven.apache.org/maven2/net/openan/observability-sdk-log4j2/1.0.0/) |
 
 **Table 1** Registry-center Feature List<a id="table_registry_features" href="#"></a>
 <table border="0">
@@ -771,44 +771,27 @@ This version's modules include registry-center, orchestration-center, A2A-T SDK 
   </thead>
   <tbody>
     <tr>
-      <td rowspan="3">Collaboration task traces</td>
-      <td>Task list</td>
-      <td>Displays execution status, type aggregation, and trend charts for all collaboration tasks, with status and automation flag filters.</td>
+      <td rowspan="2">Signal persistence</td>
+      <td>Signal storage</td>
+      <td>OTLP signals reported by the Observability SDK are received by the OpenTelemetry Collector and written to storage backends: metrics in Prometheus, and traces and logs in OpenSearch (traces are written through Jaeger, and logs through Data Prepper).</td>
     </tr>
     <tr>
-      <td>Task detail</td>
-      <td>Left panel shows collaboration topology; right panel provides Metric, Trace, Log, and Signal Dictionary tabs.</td>
+      <td>Signal query</td>
+      <td>The query service reads the three stores in a unified way and returns workflow lists, details, and Trace, Log, and Metric data for each collaboration task.</td>
     </tr>
     <tr>
-      <td>Collaboration topology</td>
-      <td>SVG topology showing coordinator agent to participating agents; edges aggregated by message type, error paths highlighted in red.</td>
+      <td rowspan="2">Signal display</td>
+      <td>Workflow execution list</td>
+      <td>Displays execution status, type aggregation, and trend charts for all collaborative workflows, with status and automation flag filters.</td>
     </tr>
     <tr>
-      <td rowspan="2">Three-dimension observation</td>
-      <td>17 Metric observation signals</td>
-      <td>Covers A2A-T message dimension (9 signals), collaborative workflow dimension (4 signals), and agent dimension (4 signals), displayed as category bar charts with hover breakdowns.</td>
+      <td>Single-workflow observation</td>
+      <td>Displays the Metric, Trace, and Log data of a single workflow, organized by the A2A-T message, collaborative workflow, and agent dimensions: 17 Metric observation signals are displayed as category bar charts with hover breakdowns; the span tree is nested by parentSpanID, with nodes carrying span kind badges and associated logs, and supports expand/collapse.</td>
     </tr>
     <tr>
-      <td>Span tree</td>
-      <td>Nested by parentSpanID; nodes carry span kind badges and associated logs, with expand/collapse support.</td>
-    </tr>
-    <tr>
-      <td rowspan="2">Data sources</td>
-      <td>Query-service live data</td>
-      <td>The query service reads run reports and retrieves metrics from Prometheus, traces from Jaeger and logs from OpenSearch.</td>
-    </tr>
-    <tr>
-      <td>Built-in mock data</td>
-      <td>Automatically falls back to build-time generated mock data when query service is not configured, without affecting page browsing and feature exploration.</td>
-    </tr>
-    <tr>
-      <td rowspan="2">Runtime configuration</td>
-      <td>Five-level config priority</td>
-      <td>URL params > global variables > deployment config file > legacy global variables > built-in defaults; switch environments by replacing config file only.</td>
-    </tr>
-    <tr>
-      <td>Third-party component entry</td>
-      <td>Langfuse, Grafana, Prometheus self-hosted site entry cards, click to open in new tab.</td>
+      <td rowspan="1">Third-party observability platform integration</td>
+      <td>Third-party platform entry</td>
+      <td>Entry cards for self-hosted Langfuse, Grafana, and Prometheus sites; click to open in a new tab. Site addresses are configurable.</td>
     </tr>
   </tbody>
 </table>
@@ -881,42 +864,29 @@ This version's modules include registry-center, orchestration-center, A2A-T SDK 
     <tr>
       <td rowspan="3">Signal collection</td>
       <td>Trace signals</td>
-      <td>Covers workflow, step, substep, and A2A protocol operation spans; supports W3C Trace Context cross-process propagation.</td>
-    </tr>
-    <tr>
-      <td>Metric signals</td>
-      <td>17 Metric indicators covering workflow, A2A-T message, and agent dimensions; supports Counter and Histogram (including native histogram).</td>
+      <td>Covers workflow, step, substep, and A2A protocol operation spans, with W3C Trace Context cross-process propagation. A2A protocol operation spans can be collected automatically through the A2A Java adapter (observability-sdk-a2a-java).</td>
     </tr>
     <tr>
       <td>Log signals</td>
-      <td>Structured business logs and general OTLP logs; supports Log4j2 bridge.</td>
+      <td>Supports structured business logs and general OTLP logs. The Log4j2 adapter (observability-sdk-log4j2) filters logs by Marker through an Appender and forwards them to the SDK.</td>
     </tr>
     <tr>
-      <td rowspan="2">OTLP export</td>
-      <td>Multi-protocol export</td>
-      <td>Supports OTLP gRPC and HTTP/Protobuf; configurable TLS, mTLS, custom headers, and export timeout.</td>
+      <td>Metric signals</td>
+      <td>17 Metric indicators covering the workflow, A2A-T message, and agent dimensions; supports Counter and Histogram (including native histogram).</td>
     </tr>
     <tr>
-      <td>Runtime management</td>
-      <td>Supports setEnabled hot-swap, updateExporters runtime update, diagnosticSummary diagnostics.</td>
+      <td rowspan="1">Signal name validation</td>
+      <td>Signal name and attribute whitelist validation</td>
+      <td>Before export, data is validated against the built-in signal definitions: the Trace, Metric, or Log definition is matched by signal name, and attributes are checked against the allow list of that signal, including required attributes and attribute types. Signals that fail validation are not reported, and a diagnostic log without business attribute values is emitted.</td>
     </tr>
     <tr>
-      <td rowspan="2">Security & redaction</td>
-      <td>Payload suppression</td>
-      <td>captureA2aPayloads(false) omits A2A request/response attributes and replaces log bodies.</td>
+      <td rowspan="2">Unified data reporting configuration</td>
+      <td>Unified configuration</td>
+      <td>Trace, Metric, and Log share one set of OTLP reporting settings, including service name, Collector endpoint, protocol, headers, certificates, and export timeout. Settings can be provided through the Builder, environment variables, or application configuration files; explicit Builder values take precedence over environment variables.</td>
     </tr>
     <tr>
-      <td>Sensitive data redaction</td>
-      <td>redactSensitiveData(true) redacts bearer tokens, passwords, API keys in string attribute values and log bodies.</td>
-    </tr>
-    <tr>
-      <td rowspan="2">Integration adapters</td>
-      <td>A2A Java adapter</td>
-      <td>observability-sdk-a2a-java wraps A2A Java transport, auto-creates protocol operation spans and injects W3C context.</td>
-    </tr>
-    <tr>
-      <td>Log4j2 adapter</td>
-      <td>observability-sdk-log4j2 provides a Log4j2 Appender that filters by Marker and forwards structured logs.</td>
+      <td>Protocols and security</td>
+      <td>Supports reporting to the OpenTelemetry Collector over OTLP gRPC and HTTP/Protobuf, with configurable TLS, mTLS, and custom headers.</td>
     </tr>
   </tbody>
 </table>
@@ -1884,10 +1854,10 @@ The [observability-center repository](https://github.com/project-openan/observab
 | Node.js | >= 18 | Frontend plugin build |
 | Python | >= 3.9 | Backend query service runtime |
 | OpenTelemetry Collector | >= 0.95 | Receives OTLP signals from the SDK and forwards to storage backends |
-| Data Prepper | >= 2.8 | Writes Collector-forwarded Trace/Log data to Jaeger and OpenSearch |
+| Data Prepper | >= 2.8 | Writes Collector-forwarded Log data to OpenSearch |
 | Prometheus | >= 2.40 | Metric data storage backend (optional) |
-| Jaeger | >= 1.50 | Trace data storage backend (optional) |
-| OpenSearch | >= 2.11 | Log data storage backend (optional) |
+| Jaeger | >= 1.50 | Trace receiving and query component, with OpenSearch as the storage backend (optional) |
+| OpenSearch | >= 2.11 | Log and Trace data storage backend (optional) |
 
 > **Note:**
 >
