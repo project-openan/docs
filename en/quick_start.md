@@ -264,7 +264,7 @@ systemctl status orchestration-center
 2. Download the [Portal v1.2.0 deployment package](https://github.com/project-openan/openan-portal/releases/download/v1.2.0/openan-portal-v1.2.0.tar.gz) and compare its SHA-256 with the [release page](https://github.com/project-openan/openan-portal/releases/tag/v1.2.0). Extract into an empty directory and run `sha256sum -c SHA256SUMS` there. Once all checks pass, follow `README-DEPLOY-EN.md` to configure the upstream services and run `sudo bash deploy-en.sh`.
 3. Sign in and open the agent list and workflow designer. Run a workflow with reporting enabled and check the node results by execution ID in execution records.
 
-### Observation Center Manual Installation
+### Observability Center Manual Installation
 
 Use the bundled Portal plugin for demo data. For live data, build the matching plugin and query service from [observability-center](https://github.com/project-openan/observability-center). Keep the verified Portal package intact.
 
@@ -682,15 +682,15 @@ Through these capabilities, Java host Agents can drive multi-Agent collaboration
 
 - [workflow-engine-sdk-java repository](https://github.com/project-openan/workflow-engine-sdk-java)
 
-## 3.5 Observation Center
+## 3.5 Observability Center
 
-The Observation Center is an OpenAN Portal observability plugin that displays Trace, Metric, and Log signals from multi-agent collaboration processes, organized by collaboration task. It consists of a frontend plugin and a backend query service; the frontend is built with Node.js, and the backend query service is Python-based, reading stored signal data from Prometheus, Jaeger, and OpenSearch at runtime.
+The Observability Center is an OpenAN Portal observability plugin that displays Trace, Metric, and Log signals from multi-agent collaboration processes, organized by collaboration task. It consists of a frontend plugin and a backend query service; the frontend is built with Node.js, and the backend query service is Python-based, reading stored signal data from Prometheus, Jaeger, and OpenSearch at runtime.
 
-The Observation Center presents 41 observation signals (Metric 17 / Trace 19 / Log 5), covering A2A-T message, collaborative workflow, and agent dimensions, displayed as category bar charts with hover breakdowns.
+The Observability Center presents 41 observation signals (Metric 17 / Trace 19 / Log 5), covering A2A-T message, collaborative workflow, and agent dimensions, displayed as category bar charts with hover breakdowns.
 
 For detailed instructions, see:
 
-- [Observation Center User Guide](https://github.com/project-openan/observability-center/blob/main/docs/en/Observation%20Center%20User%20Guide.md)
+- [Observability Center User Guide](https://github.com/project-openan/observability-center/blob/main/docs/en/Observability%20Center%20User%20Guide.md)
 
 ## 3.6 Observability SDK (observability-sdk-java)
 

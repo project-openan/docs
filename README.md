@@ -8,7 +8,7 @@ Welcome to the OpenAN official documentation repository. We invite you to partic
 - Python Workflow Engine Developer Guide: https://github.com/project-openan/workflow-engine-sdk-python/tree/main/docs
 - Java Workflow Engine Integration Guide: https://github.com/project-openan/workflow-engine-sdk-java/tree/main/docs
 - Portal Deployment Guide: https://github.com/project-openan/openan-portal/tree/main/scripts
-- Observation Center User Guide: https://github.com/project-openan/observability-center/tree/main/docs
+- Observability Center User Guide: https://github.com/project-openan/observability-center/tree/main/docs
 - Java Observability SDK Development Guide: https://github.com/project-openan/observability-sdk-java/tree/main/doc
 - a2a-t-sdk-python User Guide, Developer Guide: https://github.com/project-openan/a2a-t-sdk-python/tree/main/docs
 - a2a-t-sdk-java User Guide, Developer Guide: https://github.com/project-openan/a2a-t-sdk-java/tree/main/docs
