@@ -50,7 +50,7 @@ This version's modules include registry-center, orchestration-center, A2A-T SDK 
 | Workflow Engine SDK (Python) | v1.0.0 | New | New Python workflow execution engine SDK. Supports PSOP dynamic loading and parsing, DAG dependency analysis, parallel task scheduling, A2A-T protocol interaction, execution state management, async event notification, and workflow execution reporting to orchestration center. | workflow-engine-sdk-python | Main features are shown in [Table 6](#table_workflow_engine_sdk_features). For details, see the [workflow-engine-sdk-python repository](https://github.com/project-openan/workflow-engine-sdk-python). | [GitHub Release](https://github.com/project-openan/workflow-engine-sdk-python/releases/tag/v1.0.0) | [PyPI files](https://pypi.org/project/workflow-exec-engine/1.0.0/#files) |
 | Workflow Engine SDK (Java) | v1.0.0 | New | New Java workflow execution engine SDK. Supports PSOP dynamic loading and parsing, DAG dependency analysis, parallel task scheduling, A2A-T protocol interaction, execution state management, event callback, execution reporting, Spring Boot integration, and workflow observability. | workflow-engine-sdk-java | Main features are shown in [Table 8](#table_we_sdk_java_features). For details, see the [workflow-engine-sdk-java repository](https://github.com/project-openan/workflow-engine-sdk-java). | [GitHub Release](https://github.com/project-openan/workflow-engine-sdk-java/releases/tag/v1.0.0) | [Engine JAR](https://repo.maven.apache.org/maven2/net/openan/workflow/sdk/workflow-engine/1.0.0/) · [Spring Boot starter JAR](https://repo.maven.apache.org/maven2/net/openan/workflow/sdk/spring-boot-starter/1.0.0/) |
 | Unified Portal | v1.2.0 | New | New OpenAN Unified Portal providing plugin-based unified access to component services. Supports agent management, workflow design, execution replay, observability, user management, role-based access control, and read-only guest access. | openan-portal | Main features are shown in [Table 10](#table_openan_portal_features). For details, see the [openan-portal repository](https://github.com/project-openan/openan-portal). | [GitHub Release](https://github.com/project-openan/openan-portal/releases/tag/v1.2.0) | [Deployment archive](https://github.com/project-openan/openan-portal/releases/download/v1.2.0/openan-portal-v1.2.0.tar.gz) |
-| Observation Center | v1.0.0 | New | New multi-agent collaboration observation center providing observation signal storage and display, as well as integration with third-party observability tools/platforms. | observability-center | Main features are shown in [Table 7](#table_observation_center_features). For details, see the [Observation Center User Guide](https://github.com/project-openan/observability-center/blob/main/docs/en/Observation%20Center%20User%20Guide.md). | [GitHub Release](https://github.com/project-openan/observability-center/releases/tag/v1.0.0) | [Source archive](https://github.com/project-openan/observability-center/archive/refs/tags/v1.0.0.tar.gz) |
+| Observability Center | v1.0.0 | New | New multi-agent collaboration observability center providing observation signal storage and display, as well as integration with third-party observability tools/platforms. | observability-center | Main features are shown in [Table 7](#table_observation_center_features). For details, see the [Observability Center User Guide](https://github.com/project-openan/observability-center/blob/main/docs/en/Observability%20Center%20User%20Guide.md). | [GitHub Release](https://github.com/project-openan/observability-center/releases/tag/v1.0.0) | [Source archive](https://github.com/project-openan/observability-center/archive/refs/tags/v1.0.0.tar.gz) |
 | Observability SDK | v1.0.0 | New | New multi-agent collaboration observability SDK. Based on OpenTelemetry, it provides trace, metric, and log collection for multi-agent collaboration scenarios, supports OTLP data reporting, and helps applications integrate observability capabilities. | observability-sdk-java | Main features are shown in [Table 9](#table_observability_sdk_features). For details, see the [observability-sdk-java repository](https://github.com/project-openan/observability-sdk-java). | [GitHub Release](https://github.com/project-openan/observability-sdk-java/releases/tag/v1.0.0) | [Core JAR](https://repo.maven.apache.org/maven2/net/openan/observability-sdk/1.0.0/) · [A2A adapter JAR](https://repo.maven.apache.org/maven2/net/openan/observability-sdk-a2a-java/1.0.0/) · [Log4j2 adapter JAR](https://repo.maven.apache.org/maven2/net/openan/observability-sdk-log4j2/1.0.0/) |
 
 **Table 1** Registry-center Feature List<a id="table_registry_features" href="#"></a>
@@ -760,7 +760,7 @@ This version's modules include registry-center, orchestration-center, A2A-T SDK 
   </tbody>
 </table>
 
-**Table 7** Observation Center v1.0.0 Feature List<a id="table_observation_center_features" href="#"></a>
+**Table 7** Observability Center v1.0.0 Feature List<a id="table_observation_center_features" href="#"></a>
 <table border="0">
   <thead>
     <tr>
@@ -1818,13 +1818,13 @@ workflow-engine-sdk-python is currently released as v1.0.0 and is delivered in t
 > - The engine directly uses the latest A2A-T core metadata types to identify protocols, but never calls an LLM, nor does it generate or validate the business content of Task-T, Negotiation-T, Authorization-T, or Notification-T on behalf of the host; these content operations are performed by the host via a2a-t-sdk.
 
 
-## Observation Center
+## Observability Center
 
 ### Deliverables
 
 The [observability-center repository](https://github.com/project-openan/observability-center) contains the frontend plugin and query service. The plugin ID is `observation-center`. See [releases](https://github.com/project-openan/observability-center/releases) for product versions and artifacts.
 
-**Table 1** Observation Center v1.0.0 Deliverable List
+**Table 1** Observability Center v1.0.0 Deliverable List
 
 | Deliverable | Name | Description |
 | ---- | ---- | ---- |
@@ -1837,7 +1837,7 @@ The [observability-center repository](https://github.com/project-openan/observab
 
 ### Operating System Compatibility
 
-**Table 2** Observation Center v1.0.0 Supported Scenarios
+**Table 2** Observability Center v1.0.0 Supported Scenarios
 
 | OS | Version | Architecture | Notes |
 |---------|------|------|----------|
@@ -1847,7 +1847,7 @@ The [observability-center repository](https://github.com/project-openan/observab
 
 ### Runtime Environment Compatibility
 
-**Table 3** Observation Center v1.0.0 Runtime Environment Requirements
+**Table 3** Observability Center v1.0.0 Runtime Environment Requirements
 
 | Software | Version Requirement | Usage |
 |-----|---------|------|
